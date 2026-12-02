@@ -3,14 +3,13 @@
 A self-contained HTML5 open-world Grade 6 school life game optimized for **iPhone, iPad, and 32-inch Android screens**, ready to publish directly on **GitHub Pages**.
 
 ## Highlights
-- **Multi-Device Responsive**: Scales cleanly across iPhone (safe-area padding & touch-sized controls), iPad, and 32-inch Android screens (`1600px+` large-display typography).
-- **Full Daily Storyline & Core-Focused Schedule**: Every morning generates a randomized itinerary with **prolonged Main/Core subject blocks (95m)** and **shorter Minor/Activity blocks (45–50m)** on a 20-real-minute full-day clock, complete with a **Daily Goal**, **Maple School Canteen Lunch**, and **Yellow School Bus 06** daily conclusion ride home.
-- **Chinese Question & Answer Translations on Wrong Answers**: 215+ curated US Grade 6 questions + infinite Math & Logic generators. Answering wrong translates **both the question and the correct answer into Chinese**, explains why the answer works in Chinese, and highlights key vocabulary translations.
-- **English Voice NPC Conversations (iPhone / iPad Sound Card)**: 18 talkable campus NPCs (Teachers, Students, Principal, Cleaners, Librarian, Guard, Chef, Coach) who **speak aloud in English** via Web Speech API and share encouragement, short stories, study methods, campus news, and daily English phrases.
-- **Whole-School AI Student Ranking (61 Students across 6A–6D)**: 60 AI classmates study and earn XP every day alongside you, keeping the Grade 6 school leaderboard alive and motivating.
-- **Dedicated-Map PE Action Arena with Instant Hit Feedback**: **Sky Striker** (ocean archipelago map, white hit-flash, floating damage popups, screen shake & boss cruiser), **Campus Tower Defense** (emerald river/bridge/pine-forest fortress map), **Delta Front Line** (desert fortress trench map with instant `✕` crosshair hit-markers & grenades), and **Basketball Hoops**.
-- **Student Accounts & Auto-Remember Saving**: Multi-student profile switching, automatic restore on return, and cross-device Save Code export/import.
+- **Vivid, Non-Mosaic Open-World Campus (`3800 × 2650`)**: Sunlit rolling meadow lawn, spacious stone-paved boulevards with curbs and crosswalks, **Olympic Outdoor Swimming Pool** with animated swimmers, **Dual Outdoor Basketball Courts**, **Soccer Stadium & Running Track**, **Maple School Canteen** with outdoor patio umbrellas, **Blossom Park Outdoor Game Class**, **Mirror Lake Biology Field Study** (frogs, dragonflies, lily pads), and **4 Interactive Knowledge Sculptures** along the roads (Newton's Apple, DNA Helix, Treble Clef, Sundial).
+- **Challenging Visual Math Figure & Diagram Puzzles**: 8 procedural inline-SVG diagram generators with random numbers (Composite L-Shape Area, Shaded Cutout Area, Right Triangle, 3D Prism Volume, Supplementary Angles, Balance Scale Algebra, Fraction Pie Percentages, and Coordinate Plane Distance) generating thousands of non-repeating visual questions.
+- **260+ Curated Elementary Questions + Chinese Translations**: Wrong answers automatically translate **both the question and the correct answer into Chinese** with key vocabulary chips.
+- **Full Daily Storyline & Core-Focused Schedule**: Randomized daily class itinerary (95m Core blocks / 45–50m Activity blocks), Daily Goal, Canteen Lunch, School Bus Home daily conclusion, 18 English-speaking NPCs (Web Speech API), and a live **61-student Whole-School AI Ranking**.
+- **Music & Instrument Hall + Strategic PE & Typing Arena**: Orchestra Instrument Museum, Music Quiz, Rhythm Beat Tap, Sky Striker, Campus Tower Defense (Lv.2 upgrades), Delta Front Line, Cute Animated Keyboard Typing Dash, and Basketball Hoops.
+- **Upgrade-Safe Accounts & Device Memory**: Preserves all existing student profiles across upgrades and automatically remembers every iPhone, iPad, 32" Android screen, or computer.
 
 ## Publish on GitHub Pages
 1. Upload `index.html`, `README.md`, and `.nojekyll` to the root of a public GitHub repository.
-2. Open **Settings → Pages**, select **Deploy from a branch** (`main` / `/ (root)`), and click **Save**.
+2. Go to **Settings → Pages**, select **Deploy from a branch** (`main` / `/ (root)`), and click **Save**.

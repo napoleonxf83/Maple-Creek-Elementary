@@ -744,6 +744,69 @@
   .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
   .summary-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
 
+
+  /* Extra Fine-Tuned Responsive Rules: iPhone Landscape, iPad, 32-inch Android TV/Board */
+  @media (max-width: 640px) {
+    .hud-stats { width: 100%; justify-content: space-between; }
+    .schedule-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .world-stage { height: 56dvh; min-height: 330px; }
+  }
+  @media (min-width: 641px) and (max-width: 1366px) {
+    .app-shell { max-width: 1180px; }
+    .schedule-strip { grid-template-columns: repeat(3, 1fr); }
+    .world-stage { height: 62dvh; min-height: 460px; }
+  }
+  @media (min-width: 1600px) {
+    .schedule-strip { grid-template-columns: repeat(6, 1fr); }
+    .btn, .nav-btn, .opt-btn { min-height: 54px; }
+    .guide-banner { max-width: 580px; padding: 14px 18px; }
+    .guide-msg { font-size: 19px; }
+  }
+  @media (min-width: 2200px) {
+    html { font-size: 22px; }
+    .app-shell { max-width: 2100px; }
+  }
+
+  /* Instrument Explorer Museum Grid */
+  .inst-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .inst-card {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px; display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .inst-card:hover { transform: translateY(-2px); border-color: var(--purple); }
+  .inst-card.playing { border-color: var(--accent); background: rgba(245,158,11,0.1); }
+  .inst-fam { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--purple); }
+
+  /* Cute Typing Dash Key Bar (for iPhone/iPad tap support) */
+  .typing-kb { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 10px; }
+  .typing-key {
+    min-width: 34px; height: 38px; border-radius: 9px;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--border);
+    font-weight: 900; font-size: 14px;
+  }
+  .typing-key:active { background: var(--primary); color: #fff; }
+
+
+  /* Chalkboard Math Figure / Diagram Stage */
+  .diagram-stage {
+    background: rgba(15, 23, 42, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 10px;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 155px;
+  }
+  .diagram-stage svg {
+    max-width: 100%;
+    height: auto;
+    max-height: 185px;
+    display: block;
+  }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -905,7 +968,7 @@
 <div class="modal-backdrop hidden" id="accountsModal">
   <div class="modal-box" style="max-width:540px;">
     <h2 style="margin:0 0 4px;">👤 Student Accounts & Save Manager</h2>
-    <p style="margin:0 0 10px; color:var(--muted); font-size:13px;">Your progress is auto-saved and remembered automatically next time you join! Switch students or back up your save code below.</p>
+    <p style="margin:0 0 10px; color:var(--muted); font-size:13px;">All student accounts stay safe across every game upgrade, and this device is remembered automatically! Switch students or transfer via Save Code.</p>
     <div class="acct-list" id="accountsList"></div>
     <div style="display:flex; gap:8px; margin-bottom:12px;">
       <input type="text" id="newAcctName" class="text-input" maxlength="18" placeholder="New student name..." style="flex:1;">
@@ -1075,7 +1138,7 @@ const QuestionBank = (() => {
   };
   const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 
-  function makeNumericQ(subject, topic, q, ans, explain, unit = '', qZh = '', zh = '', kw = []) {
+  function makeNumericQ(subject, topic, q, ans, explain, unit = '', qZh = '', zh = '', kw = [], svg = '') {
     const set = new Set([ans]);
     const offsets = [-12, -10, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12];
     let guard = 0;
@@ -1088,11 +1151,176 @@ const QuestionBank = (() => {
     while (set.size < 4) set.add(ans + set.size + 1);
     const opts = shuffle([...set]).map(v => `${v}${unit}`);
     const ansStr = `${ans}${unit}`;
-    return { subject, topic, q, opts, a: opts.indexOf(ansStr), explain, qZh, zh, kw };
+    return { subject, topic, q, opts, a: opts.indexOf(ansStr), explain, qZh, zh, kw, svg };
   }
 
   // ---- PROCEDURAL MATH & LOGIC GENERATOR (Virtually Infinite Questions!) ----
   function generateMathQuestion() {
+    // 62% chance to generate a rich, challenging visual SVG Figure/Diagram Puzzle with random numbers!
+    if (Math.random() < 0.62) {
+      const fig = randInt(1, 8);
+
+      // FIGURE 1: Composite L-Shape Area Diagram (Random Dimensions)
+      if (fig === 1) {
+        const w1 = randInt(4, 10), h1 = randInt(4, 9);
+        const w2 = randInt(3, 8), h2 = randInt(2, h1 - 1);
+        const ans = w1 * h1 + w2 * h2;
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <path d="M40 24 H135 V84 H225 V136 H40 Z" fill="rgba(56,189,248,0.28)" stroke="#fde047" stroke-width="3"/>
+          <line x1="135" y1="84" x2="135" y2="136" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="87" y="18" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">${w1} cm</text>
+          <text x="20" y="84" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">${h1} cm</text>
+          <text x="180" y="77" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">${w2} cm</text>
+          <text x="248" y="114" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">${h2} cm</text>
+          <text x="88" y="92" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Part A</text>
+          <text x="180" y="114" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Part B</text>
+        </svg>`;
+        return makeNumericQ('math', 'Composite Area Diagram',
+          `Look at the L-shaped figure below. Find the TOTAL AREA of the entire shape.`, ans,
+          `Split into two rectangles: Part A = ${w1}×${h1} = ${w1*h1}, Part B = ${w2}×${h2} = ${w2*h2}. Total = ${ans} cm².`, ' cm²',
+          `观察下图中的 L 形组合图形，求整个图形的总面积是多少？`, '',
+          ['Composite shape: 组合图形','Total Area: 总面积'], svg);
+      }
+
+      // FIGURE 2: Shaded Frame (Outer Rectangle minus Inner Cutout!)
+      if (fig === 2) {
+        const ow = randInt(9, 15), oh = randInt(7, 12);
+        const iw = randInt(3, ow - 4), ih = randInt(2, oh - 3);
+        const ans = ow * oh - iw * ih;
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <rect x="45" y="26" width="190" height="110" fill="rgba(16,185,129,0.42)" stroke="#fde047" stroke-width="3"/>
+          <rect x="96" y="54" width="88" height="54" fill="#153829" stroke="#f87171" stroke-width="2.5" stroke-dasharray="5,3"/>
+          <text x="140" y="18" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">Outer: ${ow} m</text>
+          <text x="22" y="85" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">${oh} m</text>
+          <text x="140" y="78" fill="#fca5a5" font-size="13" font-weight="800" text-anchor="middle">Cutout</text>
+          <text x="140" y="96" fill="#fca5a5" font-size="13" font-weight="800" text-anchor="middle">${iw} m × ${ih} m</text>
+        </svg>`;
+        return makeNumericQ('math', 'Shaded Region Diagram',
+          `A rectangular garden (${ow}m × ${oh}m) has an inner pond cutout (${iw}m × ${ih}m). What is the SHADED green area?`, ans,
+          `Outer area (${ow}×${oh} = ${ow*oh}) minus inner cutout (${iw}×${ih} = ${iw*ih}) = ${ans} m².`, ' m²',
+          `一个长 ${ow} 米、宽 ${oh} 米的大长方形花园中间挖去一个 ${iw} 米 × ${ih} 米的水池，求绿色阴影部分的面积是多少？`, '',
+          ['Shaded area: 阴影面积','Cutout: 挖去/镂空部分'], svg);
+      }
+
+      // FIGURE 3: Right Triangle Area & Missing Angle Diagram
+      if (fig === 3) {
+        const base = randInt(4, 14) * 2, height = randInt(5, 13);
+        const ans = (base * height) / 2;
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <polygon points="55,134 225,134 55,28" fill="rgba(251,191,36,0.28)" stroke="#fde047" stroke-width="3"/>
+          <rect x="55" y="118" width="16" height="16" fill="none" stroke="#34d399" stroke-width="2.5"/>
+          <text x="140" y="152" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">Base = ${base} cm</text>
+          <text x="26" y="84" fill="#38bdf8" font-size="14" font-weight="800" text-anchor="middle">${height} cm</text>
+          <text x="148" y="76" fill="#e2e8f0" font-size="13" font-weight="700">Right Triangle</text>
+        </svg>`;
+        return makeNumericQ('math', 'Right Triangle Diagram',
+          `Calculate the AREA of the right triangle shown in the diagram.`, ans,
+          `Area = ½ × base × height = ½ × ${base} × ${height} = ${ans} cm².`, ' cm²',
+          `计算下图中所示直角三角形的面积是多少？`, '',
+          ['Right triangle: 直角三角形','Base: 底','Height: 高'], svg);
+      }
+
+      // FIGURE 4: 3D Rectangular Prism Volume Diagram
+      if (fig === 4) {
+        const l = randInt(4, 11), w = randInt(3, 8), h = randInt(3, 7);
+        const ans = l * w * h;
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <polygon points="65,58 175,58 215,28 105,28" fill="rgba(56,189,248,0.4)" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="65" y="58" width="110" height="72" fill="rgba(59,130,246,0.35)" stroke="#fde047" stroke-width="2.5"/>
+          <polygon points="175,58 215,28 215,100 175,130" fill="rgba(37,99,235,0.45)" stroke="#fde047" stroke-width="2.5"/>
+          <text x="120" y="148" fill="#fde047" font-size="14" font-weight="800" text-anchor="middle">L = ${l} cm</text>
+          <text x="236" y="122" fill="#34d399" font-size="13" font-weight="800" text-anchor="middle">W = ${w} cm</text>
+          <text x="36" y="98" fill="#fca5a5" font-size="14" font-weight="800" text-anchor="middle">H = ${h}</text>
+        </svg>`;
+        return makeNumericQ('math', '3D Prism Volume Diagram',
+          `Find the VOLUME of this 3D rectangular prism (L=${l} cm, W=${w} cm, H=${h} cm).`, ans,
+          `Volume = L × W × H = ${l} × ${w} × ${h} = ${ans} cm³.`, ' cm³',
+          `求图中长方体（长 ${l} cm、宽 ${w} cm、高 ${h} cm）的体积是多少？`, '',
+          ['Rectangular prism: 长方体','Volume: 体积'], svg);
+      }
+
+      // FIGURE 5: Supplementary Straight-Line Angle Diagram
+      if (fig === 5) {
+        const known = randInt(35, 145);
+        const ans = 180 - known;
+        const rad = (known * Math.PI) / 180;
+        const rx = 140 + Math.cos(rad) * 90, ry = 122 - Math.sin(rad) * 90;
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <line x1="26" y1="122" x2="254" y2="122" stroke="#fff" stroke-width="3"/>
+          <line x1="140" y1="122" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#fde047" stroke-width="3.5"/>
+          <path d="M108 122 A32 32 0 0 1 172 122" fill="none" stroke="#34d399" stroke-width="2.5"/>
+          <circle cx="140" cy="122" r="4" fill="#fde047"/>
+          <text x="195" y="102" fill="#fde047" font-size="16" font-weight="900">${known}°</text>
+          <text x="88" y="102" fill="#38bdf8" font-size="17" font-weight="900">x° = ?</text>
+          <text x="140" y="146" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">Straight Line = 180°</text>
+        </svg>`;
+        return makeNumericQ('math', 'Angle Geometry Diagram',
+          `Two angles lie on a straight line. One angle is ${known}°. Find the missing angle x°.`, ans,
+          `Angles on a straight line add to 180°. So x = 180° - ${known}° = ${ans}°.`, '°',
+          `如图，两个角组成一条直线（平角 180°），已知其中一个角为 ${known}°，求未知角 x° 的度数。`, '',
+          ['Straight line: 直线/平角','Supplementary angles: 互补角'], svg);
+      }
+
+      // FIGURE 6: Visual Balance Scale Algebra (ax + b = c)
+      if (fig === 6) {
+        const x = randInt(3, 14), a = randInt(2, 4), b = randInt(4, 18);
+        const total = a * x + b;
+        const boxes = Array.from({length: a}, (_, i) => `<rect x="${44 + i*28}" y="58" width="24" height="24" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="2"/><text x="${56 + i*28}" y="75" fill="#0f172a" font-size="13" font-weight="900" text-anchor="middle">x</text>`).join('');
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+          <polygon points="140,94 122,138 158,138" fill="#fbbf24"/>
+          <line x1="35" y1="88" x2="245" y2="88" stroke="#fff" stroke-width="4"/>
+          ${boxes}
+          <rect x="132" y="60" width="28" height="22" rx="4" fill="#34d399"/><text x="146" y="75" fill="#0f172a" font-size="12" font-weight="900" text-anchor="middle">+${b}</text>
+          <rect x="190" y="50" width="48" height="32" rx="6" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="214" y="71" fill="#fff" font-size="15" font-weight="900" text-anchor="middle">${total}</text>
+          <text x="140" y="154" fill="#a7f3d0" font-size="12" font-weight="700" text-anchor="middle">Balanced Scale: ${a}x + ${b} = ${total}</text>
+        </svg>`;
+        return makeNumericQ('math', 'Balance Algebra Diagram',
+          `The scale is perfectly balanced! Find the weight of ONE mystery block (x).`, x,
+          `Subtract ${b} from ${total} (= ${total - b}), then divide equally among ${a} blocks: x = ${x}.`, '',
+          `天平两边完全平衡（左边 ${a}x + ${b}，右边 ${total}），求每个未知方块 x 的数值是多少？`, '',
+          ['Balanced scale: 平衡天平','Mystery block: 未知方块'], svg);
+      }
+
+      // FIGURE 7: Shaded Fraction Pie Percentage Diagram
+      if (fig === 7) {
+        const slices = pick([4, 5, 8, 10]);
+        const shaded = randInt(1, slices - 1);
+        const pct = Math.round((shaded / slices) * 100);
+        let paths = '';
+        for (let i = 0; i < slices; i++) {
+          const a1 = (i / slices) * Math.PI * 2 - Math.PI / 2;
+          const a2 = ((i + 1) / slices) * Math.PI * 2 - Math.PI / 2;
+          const x1 = 140 + Math.cos(a1) * 58, y1 = 80 + Math.sin(a1) * 58;
+          const x2 = 140 + Math.cos(a2) * 58, y2 = 80 + Math.sin(a2) * 58;
+          paths += `<path d="M140,80 L${x1.toFixed(1)},${y1.toFixed(1)} A58,58 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${i < shaded ? '#fbbf24' : 'rgba(255,255,255,0.12)'}" stroke="#fff" stroke-width="2"/>`;
+        }
+        const svg = `<svg viewBox="0 0 280 160" width="280" height="160">${paths}<text x="140" y="152" fill="#fde047" font-size="13" font-weight="800" text-anchor="middle">${shaded} of ${slices} equal slices shaded</text></svg>`;
+        return makeNumericQ('math', 'Fraction & Percent Diagram',
+          `What PERCENTAGE of the circle diagram is shaded gold?`, pct,
+          `${shaded}/${slices} = ${(shaded/slices).toFixed(2)} = ${pct}%.`, '%',
+          `下图中圆被平均分成 ${slices} 份，涂成金黄色的部分占整个圆的百分之多少？`, '',
+          ['Shaded: 阴影/涂色部分','Percentage: 百分比'], svg);
+      }
+
+      // FIGURE 8: Coordinate Plane Point Distance Diagram
+      const x1 = randInt(1, 5), x2 = x1 + randInt(3, 6), yv = randInt(1, 5);
+      const ans = x2 - x1;
+      const gx1 = 60 + x1 * 18, gx2 = 60 + x2 * 18, gy = 132 - yv * 18;
+      const svg = `<svg viewBox="0 0 280 160" width="280" height="160">
+        <line x1="60" y1="16" x2="60" y2="132" stroke="#cbd5e1" stroke-width="2"/>
+        <line x1="60" y1="132" x2="262" y2="132" stroke="#cbd5e1" stroke-width="2"/>
+        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="#fde047" stroke-width="3.5" stroke-dasharray="6,3"/>
+        <circle cx="${gx1}" cy="${gy}" r="6" fill="#38bdf8"/><text x="${gx1}" y="${gy - 11}" fill="#38bdf8" font-size="12" font-weight="800" text-anchor="middle">A(${x1},${yv})</text>
+        <circle cx="${gx2}" cy="${gy}" r="6" fill="#34d399"/><text x="${gx2}" y="${gy - 11}" fill="#34d399" font-size="12" font-weight="800" text-anchor="middle">B(${x2},${yv})</text>
+        <text x="160" y="150" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">Coordinate Plane Distance AB</text>
+      </svg>`;
+      return makeNumericQ('math', 'Coordinate Plane Diagram',
+        `On the coordinate plane, find the horizontal distance between Point A(${x1}, ${yv}) and Point B(${x2}, ${yv}).`, ans,
+        `Both points share y=${yv}, so subtract x-coordinates: ${x2} - ${x1} = ${ans} units.`, ' units',
+        `在坐标平面上，求点 A(${x1}, ${yv}) 和点 B(${x2}, ${yv}) 之间的水平距离是多少个单位？`, '',
+        ['Coordinate plane: 坐标平面','Horizontal distance: 水平距离'], svg);
+    }
+
     const type = randInt(1, 11);
     if (type === 1) {
       // Order of Operations (PEMDAS)
@@ -1471,7 +1699,52 @@ const QuestionBank = (() => {
     { subject:'logic', topic:'US Math Olympiad', q:'A jacket costs $60 and is on sale for 25% OFF. What is the sale price?', qZh:'一件夹克原价 60 美元，打折减价 25%（即 75 折），折后价是多少？', opts:['$40','$45','$48','$50'], a:1, explain:'25% of $60 is $15 discount. $60 - $15 = $45!', zh:'60 美元的 25% 是 15 美元折扣，60 - 15 = 45 美元。', kw:['on sale: 打折促销','25% off: 减价25%','sale price: 折后价'] },
     { subject:'logic', topic:'US Math Olympiad', q:'What is the LEAST Common Multiple (LCM) of 6 and 8?', qZh:'6 和 8 的最小公倍数 (LCM) 是多少？', opts:['12','16','24','48'], a:2, explain:'Multiples of 6: 6,12,18,24. Multiples of 8: 8,16,24. The smallest shared multiple is 24!', zh:'6 的倍数有 6,12,18,24；8 的倍数有 8,16,24。它们最小的公倍数是 24。', kw:['Least Common Multiple (LCM): 最小公倍数','multiple: 倍数'] },
     { subject:'music', topic:'Theory', q:'What is the musical term for the SPEED of a song’s beat?', qZh:'表示一首歌曲节拍快慢速度的音乐术语是什么？', opts:['Pitch','Tempo','Harmony','Timbre'], a:1, explain:'Tempo (measured in BPM — beats per minute) controls how fast or slow music moves.', zh:'速度 (Tempo，常用每分钟拍数 BPM 表示) 决定了音乐演奏的快慢。', kw:['tempo: 速度/节奏','beat: 节拍','BPM: 每分钟拍数'] },
-    { subject:'music', topic:'Instruments', q:'Which large string instrument is played sitting down and rests on the floor with an endpin?', qZh:'哪种大型弦乐器需要坐着演奏，并用尾针支撑在地板上？', opts:['Violin','Cello','Flute','Snare drum'], a:1, explain:'The cello produces a warm, deep tone and stands upright between the musician’s knees.', zh:'大提琴 (Cello) 音色浑厚温暖，演奏时坐着将其用底部的支撑杆立在地上。', kw:['cello: 大提琴','string instrument: 弦乐器','endpin: 尾针/支撑杆'] }
+    { subject:'music', topic:'Instruments', q:'Which large string instrument is played sitting down and rests on the floor with an endpin?', qZh:'哪种大型弦乐器需要坐着演奏，并用尾针支撑在地板上？', opts:['Violin','Cello','Flute','Snare drum'], a:1, explain:'The cello produces a warm, deep tone and stands upright between the musician’s knees.', zh:'大提琴 (Cello) 音色浑厚温暖，演奏时坐着将其用底部的支撑杆立在地上。', kw:['cello: 大提琴','string instrument: 弦乐器','endpin: 尾针/支撑杆'] },
+    // ===== ELEMENTARY KNOWLEDGE MEGA EXPANSION (42+ MORE QUESTIONS!) =====
+    { subject:'science', topic:'Weather & Climate', q:'What is the difference between WEATHER and CLIMATE?', qZh:'天气 (weather) 和气候 (climate) 有什么区别？', opts:['They mean the exact same thing','Weather is short-term daily conditions; climate is the long-term average over decades','Climate only happens in winter','Weather only happens over oceans'], a:1, explain:'Weather changes day to day (rainy today!), while climate describes long-term patterns over 30+ years.', kw:['weather: 天气','climate: 气候','long-term average: 长期平均值'] },
+    { subject:'science', topic:'Human Body', q:'Which organ filters waste from your blood to make urine?', qZh:'人体哪个器官负责过滤血液中的废物？', opts:['Lungs','Kidneys','Stomach','Skin'], a:1, explain:'Your two bean-shaped kidneys filter blood around the clock to keep your body balanced.', kw:['filters: 过滤','kidneys: 肾脏','blood: 血液'] },
+    { subject:'science', topic:'Human Body', q:'Where does most nutrient absorption happen during digestion?', qZh:'在消化过程中，大部分营养吸收发生在哪里？', opts:['Mouth','Esophagus','Small intestine','Heart'], a:2, explain:'Tiny finger-like villi lining the small intestine absorb nutrients into the bloodstream.', kw:['digestion: 消化','small intestine: 小肠','nutrients: 营养物质'] },
+    { subject:'science', topic:'Space', q:'What is the glowing tail of a comet made of?', qZh:'彗星发光的尾巴是由什么构成的？', opts:['Liquid lava','Ice, dust, and gas warmed by the Sun','Solid iron','Moon rocks'], a:1, explain:'As a comet nears the Sun, its ice turns to gas and streams away in a bright tail!', kw:['comet: 彗星','dust: 尘埃','gas: 气体'] },
+    { subject:'science', topic:'Physics', q:'What happens to a sound wave when its FREQUENCY increases?', qZh:'当声波的频率 (frequency) 增加时，声音会发生什么变化？', opts:['It gets quieter','Its pitch becomes higher','It stops traveling','It turns into light'], a:1, explain:'Higher frequency vibrations create higher-pitched sounds (like a piccolo vs. a tuba)!', kw:['frequency: 频率','pitch: 音高','sound wave: 声波'] },
+    { subject:'science', topic:'Physics', q:'In an electric circuit, what does a SWITCH do?', qZh:'在电路 (electric circuit) 中，开关 (switch) 起什么作用？', opts:['Creates electricity','Opens or closes the path so current stops or flows','Makes wires heavier','Changes color'], a:1, explain:'A closed switch completes the circuit; an open switch breaks the path and turns off the bulb.', kw:['electric circuit: 电路','switch: 开关','current: 电流'] },
+    { subject:'science', topic:'Biology', q:'Which process allows frogs to transform from aquatic tadpoles into land-dwelling adults?', qZh:'青蛙从水生蝌蚪变成陆生青蛙的过程叫什么？', opts:['Hibernation','Metamorphosis','Migration','Pollination'], a:1, explain:'Metamorphosis is a dramatic life-cycle transformation seen in frogs and butterflies!', kw:['metamorphosis: 变态发育','tadpoles: 蝌蚪','life cycle: 生命周期'] },
+    { subject:'science', topic:'Biology', q:'What is the transfer of pollen from one flower to another so plants can make seeds called?', qZh:'花粉从一朵花传到另一朵花以帮助植物结籽的过程叫什么？', opts:['Germination','Pollination','Evaporation','Erosion'], a:1, explain:'Bees, butterflies, birds, and wind are vital pollinators for crops and wildflowers.', kw:['pollination: 授粉','pollen: 花粉','seeds: 种子'] },
+    { subject:'science', topic:'Earth', q:'What is the slow wearing away and movement of rock and soil by wind, water, or ice called?', qZh:'风、水或冰缓慢磨损并搬运岩石和土壤的过程叫什么？', opts:['Condensation','Erosion','Photosynthesis','Gravity'], a:1, explain:'Weathering breaks rocks down, and erosion carries the sediment away!', kw:['erosion: 侵蚀作用','soil: 土壤','sediment: 沉积物'] },
+    { subject:'science', topic:'Matter', q:'Which metric unit is best for measuring the MASS of a textbook?', qZh:'用哪个公制单位最适合测量一本课本的质量 (mass)？', opts:['Liters','Grams or Kilograms','Meters','Degrees Celsius'], a:1, explain:'Grams and kilograms measure mass, while liters measure liquid volume and meters measure length.', kw:['metric unit: 公制单位','mass: 质量','kilograms: 千克'] },
+    { subject:'english', topic:'Vocabulary', q:'What does the Latin root "aud-" mean in "audio", "audience", and "auditorium"?', qZh:'单词 audio、audience 和 auditorium 中的拉丁词根 "aud-" 是什么意思？', opts:['See','Hear','Write','Move'], a:1, explain:'"Aud-" means hear — an audience gathers to listen and watch!', kw:['Latin root: 拉丁词根','audience: 观众/听众','hear: 听见'] },
+    { subject:'english', topic:'Vocabulary', q:'What does the Latin root "port-" mean in "transport", "portable", and "export"?', qZh:'单词 transport、portable 和 export 中的拉丁词根 "port-" 是什么意思？', opts:['Carry','Build','Sleep','Cook'], a:0, explain:'"Port-" means carry — something portable is easy to carry with you!', kw:['portable: 便携的','transport: 运输','carry: 携带/搬运'] },
+    { subject:'english', topic:'Vocabulary', q:'What does "empathy" mean?', qZh:'名词 "empathy（同理心）" 是什么意思？', opts:['Understanding and sharing another person’s feelings','Running very fast','Forgetting homework','Singing loudly'], a:0, explain:'Empathy helps classmates support one another and build a kind school community.', kw:['empathy: 同理心/共情','feelings: 感受','understand: 理解'] },
+    { subject:'english', topic:'Vocabulary', q:'Which word is a SYNONYM for "diligent"?', qZh:'哪个词是 "diligent（勤奋的）" 的近义词？', opts:['Lazy','Hardworking','Angry','Confused'], a:1, explain:'A diligent student works steadily and carefully toward their goals.', kw:['synonym: 近义词','diligent: 勤奋的','hardworking: 努力的'] },
+    { subject:'english', topic:'Reading', q:'In a story, what is the "ANTAGONIST"?', qZh:'在故事中，什么是 "antagonist（反派/对手）"？', opts:['The character or force working against the main character','The chapter number','The book cover','The happy ending'], a:0, explain:'The antagonist creates the main conflict that challenges the protagonist.', kw:['antagonist: 反派/对立角色','conflict: 冲突','protagonist: 主角'] },
+    { subject:'english', topic:'Grammar', q:'Which sentence uses QUOTATION MARKS correctly for dialogue?', qZh:'下面哪句话正确使用了引号来写人物对话？', opts:['"Let’s study together," said Maya.','Let’s study together, "said Maya."','"Let’s study together" said, Maya.','Let’s "study together, said Maya."'], a:0, explain:'Quotation marks wrap the exact spoken words, with the comma tucked inside the closing quote.', kw:['quotation marks: 引号','dialogue: 对话'] },
+    { subject:'english', topic:'Grammar', q:'What is the comparative form of the adjective "far"?', qZh:'形容词 "far（远的）" 的比较级是什么？', opts:['Farer','Farther / Further','More far','Farest'], a:1, explain:'"Far" is irregular: far → farther/further → farthest/furthest.', kw:['comparative: 比较级','adjective: 形容词','irregular: 不规则的'] },
+    { subject:'english', topic:'Idioms', q:'What does "burn the midnight oil" mean?', qZh:'英语习语 "burn the midnight oil" 是什么意思？', opts:['Cook dinner late','Stay up late working or studying hard','Turn off the lights early','Go camping'], a:1, explain:'Before electric lamps, students literally burned oil lamps late at night to study!', kw:['midnight: 午夜','study hard: 刻苦学习','idiom: 习语'] },
+    { subject:'world', topic:'US Geography', q:'Which U.S. state is the LARGEST by land area?', qZh:'按陆地面积算，美国最大的州是哪一个？', opts:['Texas','California','Alaska','Montana'], a:2, explain:'Alaska is more than twice the size of Texas!', kw:['land area: 陆地面积','largest: 最大的','Alaska: 阿拉斯加州'] },
+    { subject:'world', topic:'US Geography', q:'Which U.S. state is an archipelago of volcanic islands in the Pacific Ocean?', qZh:'美国哪个州是位于太平洋上的火山群岛？', opts:['Florida','Hawaii','Maine','Oregon'], a:1, explain:'Hawaii became the 50th U.S. state in 1959.', kw:['archipelago: 群岛','volcanic islands: 火山岛','Hawaii: 夏威夷'] },
+    { subject:'world', topic:'US History', q:'Who was the inventor nicknamed "The Wizard of Menlo Park" who developed the practical phonograph and incandescent light bulb?', qZh:'被称为“门洛帕克奇才”、发明了实用留声机和白炽灯的发明家是谁？', opts:['Alexander Graham Bell','Thomas Edison','Henry Ford','Wright Brothers'], a:1, explain:'Thomas Edison held over 1,000 U.S. patents during his lifetime!', kw:['inventor: 发明家','light bulb: 电灯泡','phonograph: 留声机'] },
+    { subject:'world', topic:'US History', q:'In 1903 at Kitty Hawk, North Carolina, who achieved the first powered airplane flight?', qZh:'1903 年在北卡罗来纳州小鹰镇完成人类首次动力飞机飞行的是谁？', opts:['Amelia Earhart','Orville and Wilbur Wright','Charles Lindbergh','Neil Armstrong'], a:1, explain:'The Wright brothers’ first flight lasted 12 seconds and launched modern aviation!', kw:['powered flight: 动力飞行','airplane: 飞机','Wright Brothers: 莱特兄弟'] },
+    { subject:'world', topic:'US Civics', q:'How many Senators represent EACH U.S. state in the United States Senate?', qZh:'美国每个州在联邦参议院中有几名参议员？', opts:['1','2','4','It depends on population'], a:1, explain:'Every state — big or small — has exactly 2 U.S. Senators (100 Senators total).', kw:['Senators: 参议员','Senate: 参议院','represent: 代表'] },
+    { subject:'world', topic:'Geography', q:'What is the capital city of the United Kingdom?', qZh:'英国的首都是哪座城市？', opts:['Manchester','London','Edinburgh','Dublin'], a:1, explain:'London sits on the River Thames and is home to Big Ben and the British Museum.', kw:['United Kingdom: 英国','capital city: 首都','London: 伦敦'] },
+    { subject:'world', topic:'Geography', q:'Which huge coral reef system off the coast of Australia can be seen from space?', qZh:'位于澳大利亚海岸外、从太空都能看到的巨大珊瑚礁系统是什么？', opts:['Red Sea Reef','Great Barrier Reef','Belize Reef','Amazon Reef'], a:1, explain:'The Great Barrier Reef stretches over 2,300 kilometers and shelters thousands of marine species.', kw:['coral reef: 珊瑚礁','Great Barrier Reef: 大堡礁','marine species: 海洋物种'] },
+    { subject:'world', topic:'Ancient History', q:'Which ancient Roman engineering marvel carried fresh water for miles into cities?', qZh:'古罗马哪项伟大工程把淡水从几英里外引流到城市中？', opts:['Pyramid','Aqueduct','Lighthouse','Windmill'], a:1, explain:'Roman aqueducts used gentle gravity slopes and stone arches to supply clean drinking water.', kw:['engineering: 工程','aqueduct: 引水渠/渡槽','fresh water: 淡水'] },
+    { subject:'logic', topic:'US Math Olympiad', q:'Convert the fraction 3/4 into a decimal.', qZh:'把分数 3/4 转换成小数是多少？', opts:['0.25','0.5','0.75','0.85'], a:2, explain:'Divide 3 by 4: 3 ÷ 4 = 0.75 (or 75%).', kw:['convert: 转换','fraction: 分数','decimal: 小数'] },
+    { subject:'logic', topic:'US Math Olympiad', q:'What is the RANGE of the numbers: 12, 5, 19, 8, and 27?', qZh:'数据 12, 5, 19, 8, 27 的极差 (range) 是多少？', opts:['15','22','27','19'], a:1, explain:'Range = Maximum - Minimum = 27 - 5 = 22!', kw:['range: 极差（最大值减最小值）','maximum: 最大值','minimum: 最小值'] },
+    { subject:'logic', topic:'US Math Olympiad', q:'A cube has an edge length of 4 cm. What is its VOLUME?', qZh:'一个正方体的棱长是 4 厘米，它的体积是多少？', opts:['16 cm³','32 cm³','48 cm³','64 cm³'], a:3, explain:'Cube Volume = side × side × side = 4 × 4 × 4 = 64 cm³!', kw:['cube: 正方体','edge length: 棱长','volume: 体积'] },
+    { subject:'logic', topic:'US Math Olympiad', q:'Which number is a PRIME number (only divisible by 1 and itself)?', qZh:'下面哪一个是质数/素数 (prime number)？', opts:['15','21','29','33'], a:2, explain:'29 has no divisors other than 1 and 29, whereas 15=3×5, 21=3×7, and 33=3×11.', kw:['prime number: 质数/素数','divisible: 可整除的'] },
+    { subject:'music', topic:'Instruments', q:'Which brass instrument uses a sliding U-shaped metal tube instead of valves to change pitch?', qZh:'哪种铜管乐器使用可伸缩的 U 形金属管而不是按键来改变音高？', opts:['Trumpet','Trombone','Tuba','French horn'], a:1, explain:'Trombone players smoothly slide the tubing in and out to play different notes!', kw:['trombone: 长号','brass: 铜管乐器','slide: 滑管'] },
+    { subject:'music', topic:'Instruments', q:'Which woodwind instrument is the smallest and plays the HIGHEST notes in an orchestra?', qZh:'交响乐团中体积最小、音域最高的木管乐器是什么？', opts:['Bassoon','Piccolo','Oboe','Saxophone'], a:1, explain:'"Piccolo" means "small" in Italian — it sounds an entire octave higher than a standard flute!', kw:['piccolo: 短笛','orchestra: 交响乐团','highest notes: 最高音'] },
+    { subject:'music', topic:'Instruments', q:'What are the large tuned kettle drums in the back of a symphony orchestra called?', qZh:'交响乐团后排的大型定音鼓叫什么名字？', opts:['Bongos','Timpani','Triangle','Cymbals'], a:1, explain:'Timpani have foot pedals that tighten or loosen the drumhead to tune exact musical pitches!', kw:['timpani: 定音鼓','percussion: 打击乐器','symphony orchestra: 交响乐团'] },
+    { subject:'music', topic:'Instruments', q:'How many keys are on a standard full-size concert piano?', qZh:'一架标准全尺寸音乐会钢琴有多少个琴键？', opts:['61','76','88','100'], a:2, explain:'A full-size piano has 88 keys: 52 white keys and 36 black keys!', kw:['concert piano: 音乐会钢琴','keys: 琴键'] },
+    { subject:'music', topic:'Composers', q:'Which Baroque composer is famous for "Brandenburg Concertos" and intricate organ music?', qZh:'以《勃兰登堡协奏曲》和精妙管风琴作品闻名的巴洛克时期作曲家是谁？', opts:['Johann Sebastian Bach','Frederic Chopin','Claude Debussy','John Williams'], a:0, explain:'J.S. Bach is celebrated as one of the greatest masters of musical harmony and counterpoint.', kw:['Baroque: 巴洛克时期','composer: 作曲家','Bach: 巴赫'] },
+    { subject:'music', topic:'Theory', q:'What does the Italian musical term "Staccato" mean?', qZh:'意大利音乐术语 "Staccato（断奏）" 是什么意思？', opts:['Play smoothly connected','Play each note short, crisp, and detached','Play very softly','Repeat from the start'], a:1, explain:'Staccato notes have a tiny dot above or below them and sound bouncy and separated!', kw:['staccato: 断奏/跳音','detached: 分离的/短促的'] },
+    { subject:'music', topic:'Theory', q:'What does "Legato" mean in music?', qZh:'音乐术语 "Legato（连奏）" 是什么意思？', opts:['Play smoothly and connected with no gaps','Play extremely fast','Clap your hands','Play only drums'], a:0, explain:'Legato phrases flow smoothly from one note right into the next, like singing!', kw:['legato: 连奏','smoothly connected: 圆滑连贯'] },
+    { subject:'music', topic:'Theory', q:'In an orchestra, who stands at the front with a baton to keep all musicians playing together?', qZh:'在交响乐团中，站在最前面手持指挥棒统一乐手节奏的人叫什么？', opts:['Soloist','Conductor','Composer','Usher'], a:1, explain:'The conductor guides tempo, dynamics, and cues for every section of the orchestra!', kw:['conductor: 指挥家','baton: 指挥棒','musicians: 乐手'] },
+    // ===== LAKE BIOLOGY FIELD STUDY & CAMPUS DISCOVERY QUESTIONS =====
+    { subject:'science', topic:'Lake Biology', q:'Why do water lily leaves float on top of Mirror Lake?', qZh:'为什么睡莲的叶子能漂浮在镜湖的水面上？', opts:['They are filled with iron','They have tiny air pockets inside and a waxy top layer','Fish push them up','They are made of ice'], a:1, explain:'Air spaces inside lily pads make them buoyant so they can catch maximum sunlight for photosynthesis!', kw:['water lily: 睡莲','air pockets: 气囊/气室','buoyant: 有浮力的'] },
+    { subject:'science', topic:'Lake Biology', q:'How do fish breathe underwater in a freshwater lake?', qZh:'淡水湖里的鱼是如何在水下呼吸的？', opts:['With lungs like humans','Using gills to absorb dissolved oxygen from water','Through their fins','They hold their breath all day'], a:1, explain:'Fish pump water across feathery gills that pull dissolved oxygen straight into their blood!', kw:['gills: 鱼鳃','dissolved oxygen: 溶解氧','freshwater: 淡水'] },
+    { subject:'science', topic:'Lake Biology', q:'Which insect spends its youth underwater as a nymph before flying over lakes with four transparent wings?', qZh:'哪种昆虫幼年时作为若虫生活在水下，长大后长出四片透明翅膀在湖面上飞翔？', opts:['Ant','Dragonfly','Butterfly','Beetle'], a:1, explain:'Dragonflies are agile pond predators that help control mosquitoes!', kw:['dragonfly: 蜻蜓','nymph: 若虫','transparent wings: 透明翅膀'] },
+    { subject:'science', topic:'Lake Biology', q:'What is an AMPHIBIAN (like a pond frog or salamander)?', qZh:'什么是两栖动物 (amphibian，如青蛙和蝾螈)？', opts:['An animal that only flies','A cold-blooded vertebrate that lives part of its life in water and part on land','A furry mammal','A type of coral'], a:1, explain:'"Amphibian" means "double life" — starting in water with gills and growing lungs for land!', kw:['amphibian: 两栖动物','vertebrate: 脊椎动物','double life: 双重生活'] },
+    { subject:'science', topic:'Aquatics Physics', q:'What upward force pushes a swimmer or boat up in a swimming pool or lake?', qZh:'在游泳池或湖泊中，把游泳者或小船向上托起的力叫什么？', opts:['Friction','Buoyancy','Magnetism','Air resistance'], a:1, explain:'Archimedes discovered that buoyancy equals the weight of the water displaced by the object!', kw:['buoyancy: 浮力','displaced: 排开的','swimmer: 游泳者'] }
   ];
 
   // Track recently asked to avoid repeats
@@ -1672,7 +1945,6 @@ function buildChineseWrongBox(qObj) {
   return `<div class="zh-box">
     <div><strong>📖 题目中文翻译：</strong>${qZh}</div>
     <div style="margin-top:4px;"><strong>✅ 正确答案中文翻译：</strong>${ansText}（${ansZh}）</div>
-    <div style="margin-top:4px;"><strong>💡 为什么这个答案是对的：</strong>${whyZh}</div>
     ${kwHtml}
   </div>`;
 }
@@ -1787,9 +2059,34 @@ const DEFAULT_STATE = () => ({
 });
 
 let STATE = DEFAULT_STATE();
+const GAME_SCHEMA_VERSION = 3; // Upgrade-safe schema version — preserves ALL existing accounts!
 const STORAGE_KEY = 'maple_creek_g6_v1';
 const ACCOUNTS_KEY = 'maple_creek_accounts_v2';
-let ACCOUNTS_DB = { activeId: null, accounts: {} };
+const DEVICE_KEY = 'maple_creek_device_v1';
+let ACCOUNTS_DB = { schemaVersion: GAME_SCHEMA_VERSION, activeId: null, accounts: {}, devices: {} };
+
+function getDeviceProfile() {
+  try {
+    let dev = JSON.parse(localStorage.getItem(DEVICE_KEY) || 'null');
+    const ua = navigator.userAgent || '';
+    const sw = Math.max(window.screen.width || 0, window.innerWidth || 0);
+    const label = /iPhone/i.test(ua) ? '📱 iPhone'
+      : (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? '📲 iPad'
+      : (/Android/i.test(ua) && sw >= 1200) ? '📺 32" Android Screen'
+      : /Android/i.test(ua) ? '📱 Android Device'
+      : (sw >= 1600 ? '🖥️ Large Screen / Desktop' : '💻 Computer');
+    if (!dev || !dev.id) {
+      dev = { id: 'dev_' + Math.random().toString(36).slice(2, 9), label, firstSeen: new Date().toISOString().slice(0,10) };
+    }
+    dev.label = label;
+    dev.lastSeen = new Date().toISOString().slice(0,10);
+    localStorage.setItem(DEVICE_KEY, JSON.stringify(dev));
+    return dev;
+  } catch (e) {
+    return { id: 'dev_local', label: '💻 Browser', firstSeen: 'today', lastSeen: 'today' };
+  }
+}
+const CURRENT_DEVICE = getDeviceProfile();
 
 function hydrateState(parsed) {
   const fresh = DEFAULT_STATE();
@@ -1835,6 +2132,12 @@ function loadState() {
 function saveState() {
   try {
     if (!STATE.id) STATE.id = 'stu_' + Math.random().toString(36).slice(2, 8);
+    STATE.schemaVersion = GAME_SCHEMA_VERSION;
+    if (!Array.isArray(STATE.knownDevices)) STATE.knownDevices = [];
+    if (!STATE.knownDevices.includes(CURRENT_DEVICE.label)) STATE.knownDevices.push(CURRENT_DEVICE.label);
+    ACCOUNTS_DB.schemaVersion = GAME_SCHEMA_VERSION;
+    if (!ACCOUNTS_DB.devices) ACCOUNTS_DB.devices = {};
+    ACCOUNTS_DB.devices[CURRENT_DEVICE.id] = { label: CURRENT_DEVICE.label, lastAccountId: STATE.id, lastSeen: CURRENT_DEVICE.lastSeen };
     ACCOUNTS_DB.activeId = STATE.id;
     ACCOUNTS_DB.accounts[STATE.id] = STATE;
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(ACCOUNTS_DB));
@@ -2068,7 +2371,7 @@ function navigate(view, params = {}) {
 const WORLD_W = 3800;
 const WORLD_H = 2650;
 
-const CAMPUS_POS = { x: 1760, y: 1280, inBoat: false, facing: 1 };
+const CAMPUS_POS = { x: 1760, y: 1385, inBoat: false, facing: 1 };
 
 const BUILDINGS = [
   {
@@ -2098,7 +2401,8 @@ const BUILDINGS = [
     doorX: 370, doorY: 1040, icon: '📚',
     rooms: [
       { floor: '2F', name: 'Reading & Vocabulary Study Hall', icon: '📖', go: 'class', subject: 'english' },
-      { floor: '1F', name: 'Memory Match & Brain Teasers', icon: '🃏', go: 'class', subject: 'logic', mode: 'memory' }
+      { floor: '1F', name: 'Memory Match & Brain Teasers', icon: '🃏', go: 'class', subject: 'logic', mode: 'memory' },
+      { floor: '1F', name: 'Cute Keyboard Typing Dash', icon: '⌨️', go: 'pe', sport: 'typing' }
     ]
   },
   {
@@ -2106,10 +2410,9 @@ const BUILDINGS = [
     x: 220, y: 1380, w: 360, h: 240, roof: '#6d28d9', wall: '#f3e8ff', accent: '#5b21b6',
     doorX: 400, doorY: 1620, icon: '🎭', isTheater: true,
     rooms: [
-      { floor: '2F', name: 'Concert Stage · Rhythm Beat Catcher', icon: '🎹', go: 'music', tab: 'rhythm' },
-      { floor: '2F', name: 'Harmony Studio · Melody Echo', icon: '👂', go: 'music', tab: 'echo' },
-      { floor: '1F', name: 'Music Theory & Ear Puzzles', icon: '🧠', go: 'music', tab: 'puzzles' },
-      { floor: '1F', name: 'Grand Piano & Jukebox Hall', icon: '🎼', go: 'music', tab: 'studio' }
+      { floor: '2F', name: 'Orchestra Instrument Museum', icon: '🎺', go: 'music', tab: 'museum' },
+      { floor: '1F', name: 'Music & Instrument Knowledge Quiz', icon: '🧠', go: 'music', tab: 'puzzles' },
+      { floor: '1F', name: 'Concert Stage · Rhythm Beat Tap', icon: '🎵', go: 'music', tab: 'rhythm' }
     ]
   },
   {
@@ -2120,7 +2423,8 @@ const BUILDINGS = [
       { floor: '2F', name: 'Sky Striker · Jet Plane Shooter', icon: '✈️', go: 'pe', sport: 'plane' },
       { floor: '2F', name: 'Campus Tower Defense', icon: '🏰', go: 'pe', sport: 'tower' },
       { floor: '1F', name: 'Delta Front Line · Tactical Action', icon: '🎖️', go: 'pe', sport: 'delta' },
-      { floor: '1F', name: 'Basketball Arcade Hoops', icon: '🏀', go: 'pe', sport: 'hoops' }
+      { floor: '1F', name: 'Basketball Arcade Hoops', icon: '🏀', go: 'pe', sport: 'hoops' },
+      { floor: '2F', name: 'Cute Keyboard Typing Dash', icon: '⌨️', go: 'pe', sport: 'typing' }
     ]
   },
   {
@@ -2140,11 +2444,30 @@ const BUILDINGS = [
 ];
 
 const OUTDOOR_SPOTS = [
-  { id: 'park_gazebo', name: 'Blossom Park · Recess Gazebo', icon: '🌸', x: 760, y: 2050, r: 80, go: 'class', subject: 'logic' },
-  { id: 'delta_zone', name: 'Delta Front Line Training Field', icon: '🎖️', x: 3060, y: 1120, r: 95, go: 'pe', sport: 'delta' },
-  { id: 'tower_zone', name: 'Tower Defense Strategy Lawn', icon: '🏰', x: 2580, y: 1120, r: 90, go: 'pe', sport: 'tower' },
-  { id: 'boat_dock', name: 'Mirror Lake Boathouse Pier', icon: '⛵', x: 1840, y: 1880, r: 75, action: 'boat' },
-  { id: 'school_bus', name: 'Yellow School Bus 06 (Ride Home)', icon: '🚌', x: 215, y: 590, r: 95, action: 'bus' }
+  { id: 'park_gazebo',  name: 'Park Outdoor Game Class (Team Riddles!)', icon: '🌸', x: 760,  y: 2050, r: 86, go: 'class', subject: 'logic' },
+  { id: 'lake_bio',     name: 'Mirror Lake Biology Field Study',          icon: '🔬', x: 1680, y: 1850, r: 82, go: 'class', subject: 'science' },
+  { id: 'swim_pool',    name: 'Olympic Swimming Pool · Aquatics Club',    icon: '🏊', x: 3180, y: 1880, r: 95, go: 'class', subject: 'science' },
+  { id: 'bball_out',    name: 'Outdoor Basketball Courts',                icon: '🏀', x: 2560, y: 1620, r: 85, go: 'pe', sport: 'hoops' },
+  { id: 'delta_zone',   name: 'Delta Front Line Training Field',          icon: '🎖️', x: 3060, y: 1120, r: 95, go: 'pe', sport: 'delta' },
+  { id: 'tower_zone',   name: 'Tower Defense Strategy Lawn',              icon: '🏰', x: 2580, y: 1120, r: 90, go: 'pe', sport: 'tower' },
+  { id: 'boat_dock',    name: 'Mirror Lake Boathouse Pier',               icon: '⛵', x: 1840, y: 1880, r: 75, action: 'boat' },
+  { id: 'school_bus',   name: 'Yellow School Bus 06 (Ride Home)',         icon: '🚌', x: 215,  y: 590,  r: 95, action: 'bus' }
+];
+
+// Roadside Knowledge Sculptures along Spacious Campus Boulevards!
+const SCULPTURES = [
+  { id: 'sc_newton', icon: '🍎', name: "Newton's Gravity Sculpture", x: 1220, y: 515,
+    en: "Sir Isaac Newton's Law of Universal Gravitation explains why apples fall to Earth and why the Moon orbits our planet!",
+    zh: "艾萨克·牛顿的万有引力定律解释了为什么苹果会落地，以及月球为什么绕着地球旋转！" },
+  { id: 'sc_dna',    icon: '🧬', name: 'DNA Double-Helix Monument',  x: 2060, y: 515,
+    en: "DNA is shaped like a twisted ladder called a double helix. Every living cell carries this amazing genetic blueprint!",
+    zh: "DNA 呈双螺旋梯子形状，每一个活细胞里都藏着这份神奇的生命遗传蓝图！" },
+  { id: 'sc_music',  icon: '🎼', name: 'Symphony Treble Clef Statue',x: 920,  y: 1200,
+    en: "The Treble Clef (G Clef) curls around the second line of the musical staff, showing where the note G sits for violins, flutes, and pianos!",
+    zh: "高音谱号（G 谱号）围绕五线谱第二线卷曲，标示出小提琴、长笛与钢琴的高音 G 位置！" },
+  { id: 'sc_globe',  icon: '🧭', name: 'World Explorer Sundial',     x: 2120, y: 1200,
+    en: "Ancient sundials told time using the Sun's shadow as Earth rotates 15 degrees every hour!",
+    zh: "古代日晷利用地球每小时自转 15 度时太阳投下的影子来准确报时！" }
 ];
 
 const LAKE = { cx: 2220, cy: 2150, rx: 640, ry: 310 };
@@ -2340,7 +2663,7 @@ function renderHub(stage) {
             ? `<button class="world-pill-btn active" id="btnNextDay">🚌 Take School Bus Home</button>`
             : `<button class="world-pill-btn" id="btnStartNext">⚡ Fast-Travel to ${nextPeriod.name}</button>`
           }
-          <span class="world-pill-btn" style="cursor:default; font-size:12px; opacity:0.92;">👆 Touch & Drag to Move · Tap NPCs to Talk</span>
+          
         </div>
       </div>
     </div>
@@ -2391,14 +2714,14 @@ function renderHub(stage) {
 
   const vw = () => canvas.parentElement.getBoundingClientRect().width || 800;
   const vh = () => canvas.parentElement.getBoundingClientRect().height || 540;
-  const ZOOM = 0.72;
+  const getZoom = () => { const w = vw(); return w < 640 ? 0.62 : w >= 1600 ? 0.92 : 0.76; };
 
   let keys = {};
   let sprintToggle = false;
   let clickTarget = null;
   // Virtual Screen-Touch Joystick state
   let joy = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0, mag: 0, moved: false };
-  let cam = { x: CAMPUS_POS.x - vw() / (2 * ZOOM), y: CAMPUS_POS.y - vh() / (2 * ZOOM) };
+  let cam = { x: CAMPUS_POS.x - vw() / (2 * getZoom()), y: CAMPUS_POS.y - vh() / (2 * getZoom()) };
   let stepPhase = 0, worldTime = 0, lastT = performance.now(), rafId = null;
   let dust = [], petals = [];
   let nearAction = null;
@@ -2456,9 +2779,47 @@ function renderHub(stage) {
     return (dx * dx + dy * dy) < 1;
   }
 
+  // Solid Campus Obstacles: Buildings, Fountain, Flowerbeds, Benches, Lamps, Bus, Bleachers, Trees!
+  const SOLID_FLOWERBEDS = [
+    {x:580,y:648,w:160,h:28},{x:940,y:648,w:160,h:28},{x:1380,y:648,w:160,h:28},{x:1940,y:648,w:160,h:28},
+    {x:1260,y:1192,w:180,h:28},{x:2040,y:1192,w:180,h:28},{x:520,y:1860,w:120,h:28},{x:880,y:2160,w:120,h:28}
+  ];
+  const SOLID_BENCHES = [[1570,1190],[1900,1190],[1570,1360],[1900,1360],[620,2100],[860,1980],[1620,1740],[1900,1740]];
+  const SOLID_LAMPS = [[520,540],[1120,540],[1675,780],[1845,780],[1675,1040],[1845,1040],[1120,1226],[2180,1226],[700,1640]];
+
   function collidesBuilding(x, y) {
+    const pad = 14;
+    // 1. Buildings
     for (const b of BUILDINGS) {
-      if (x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 10 && y < b.y + b.h + 10) return true;
+      if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - 10 && y < b.y + b.h + 10) return true;
+    }
+    // 2. Central Plaza Water Fountain Basin
+    if (Math.hypot(x - 1760, y - 1280) < 62) return true;
+    // 3. Flowerbeds
+    for (const fb of SOLID_FLOWERBEDS) {
+      if (x > fb.x - pad && x < fb.x + fb.w + pad && y > fb.y - pad && y < fb.y + fb.h + pad) return true;
+    }
+    // 4. Park Benches
+    for (const [bx, by] of SOLID_BENCHES) {
+      if (x > bx - 12 && x < bx + 60 && y > by - 12 && y < by + 27) return true;
+    }
+    // 5. Lamp Posts
+    for (const [lx, ly] of SOLID_LAMPS) {
+      if (Math.hypot(x - lx, y - ly) < 18) return true;
+    }
+    // 6. Stadium Bleachers
+    if (x > 2608 && x < 3152 && y > 668 && y < 738) return true;
+    // 7. Yellow School Bus body (keep outer edge interactable!)
+    if (x > 134 && x < 292 && y > 552 && y < 620) return true;
+    // 7b. Roadside Sculptures
+    for (const sc of SCULPTURES) {
+      if (Math.hypot(x - sc.x, y - sc.y) < 24) return true;
+    }
+    // 7c. Olympic Swimming Pool Water Basin (walk around deck!)
+    if (x > 3010 && x < 3350 && y > 1790 && y < 1975) return true;
+    // 8. Tree Trunks
+    for (const t of TREES) {
+      if (Math.hypot(x - t.x, y - (t.y + 8)) < 20) return true;
     }
     return false;
   }
@@ -2469,6 +2830,19 @@ function renderHub(stage) {
     if (nearAction.type === 'building') {
       if (nearAction.building.isCanteen) openCanteenModal();
       else openBuildingModal(nearAction.building, nextPeriod);
+    } else if (nearAction.type === 'sculpture') {
+      const sc = nearAction.sculpture;
+      document.getElementById('npcModalAv').textContent = sc.icon;
+      document.getElementById('npcModalName').textContent = sc.name;
+      document.getElementById('npcModalRole').textContent = 'Campus Knowledge Monument';
+      document.getElementById('npcModalSub').textContent = 'Maple Creek Boulevard Sculpture Walk';
+      document.getElementById('npcModalCat').textContent = '🏛️ Knowledge Plaque';
+      document.getElementById('npcModalText').textContent = sc.en;
+      document.getElementById('npcModalZh').textContent = sc.zh;
+      activeNpcRef = null;
+      VoiceSpeech.speak(sc.en);
+      document.getElementById('npcModal').classList.remove('hidden');
+      if (!sc.seen) { sc.seen = true; addRewards(6, 3); toast(`🏛️ Discovered ${sc.name} (+6 XP, +3 ⭐)!`); }
     } else if (nearAction.type === 'npc') {
       openNpcModal(nearAction.npc);
     } else if (nearAction.type === 'spot') {
@@ -2527,8 +2901,8 @@ function renderHub(stage) {
     const tapX = joy.sx, tapY = joy.sy;
     joy.active = false; joy.dx = 0; joy.dy = 0; joy.mag = 0;
     if (wasTap) {
-      const wx = tapX / ZOOM + cam.x;
-      const wy = tapY / ZOOM + cam.y;
+      const wx = tapX / getZoom() + cam.x;
+      const wy = tapY / getZoom() + cam.y;
       // Check if user tapped directly on an NPC to talk!
       const tappedNpc = npcs.find(n => Math.hypot(wx - n.x, wy - n.y) < 38);
       if (tappedNpc) {
@@ -2727,6 +3101,14 @@ function renderHub(stage) {
         }
       }
       if (!nearAction) {
+        for (const sc of SCULPTURES) {
+          if (Math.hypot(CAMPUS_POS.x - sc.x, CAMPUS_POS.y - sc.y) < 62) {
+            nearAction = { type: 'sculpture', sculpture: sc, label: `${sc.icon} Inspect ${sc.name}` };
+            break;
+          }
+        }
+      }
+      if (!nearAction) {
         for (const n of npcs) {
           if (Math.hypot(CAMPUS_POS.x - n.x, CAMPUS_POS.y - n.y) < 70) {
             nearAction = { type: 'npc', npc: n, label: `💬 Talk to ${n.name} (${n.roleLabel})` };
@@ -2744,7 +3126,7 @@ function renderHub(stage) {
     }
 
     const w = vw(), h = vh();
-    const viewW = w / ZOOM, viewH = h / ZOOM;
+    const viewW = w / getZoom(), viewH = h / getZoom();
     const targetCamX = Math.max(0, Math.min(WORLD_W - viewW, CAMPUS_POS.x - viewW / 2));
     const targetCamY = Math.max(0, Math.min(WORLD_H - viewH, CAMPUS_POS.y - viewH / 2));
     cam.x += (targetCamX - cam.x) * Math.min(1, dt * 7);
@@ -2752,67 +3134,146 @@ function renderHub(stage) {
 
     // --- 2. DRAW EXPANDED CAMPUS WORLD ---
     ctx.save();
-    ctx.scale(ZOOM, ZOOM);
+    const curZ = getZoom(); ctx.scale(curZ, curZ);
     ctx.translate(-cam.x, -cam.y);
 
-    // Lush Lawn
-    ctx.fillStyle = '#86efac'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-    ctx.fillStyle = '#74e39b';
-    for (let gx = 0; gx < WORLD_W; gx += 200) {
-      for (let gy = 0; gy < WORLD_H; gy += 200) {
-        if ((gx + gy) % 400 === 0) ctx.fillRect(gx, gy, 200, 200);
-      }
+    // Vivid Painterly Sunlit Meadow (NO Mosaic / NO Checkerboard!)
+    const meadowGrad = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+    meadowGrad.addColorStop(0, '#6ee787');
+    meadowGrad.addColorStop(0.45, '#5ad67a');
+    meadowGrad.addColorStop(1, '#4bc46f');
+    ctx.fillStyle = meadowGrad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Soft Organic Sunlit Lawn Contours (Painterly rolling hills, zero grid lines!)
+    ctx.fillStyle = 'rgba(187, 247, 208, 0.34)';
+    [[680,760,360,180],[1520,840,420,210],[2860,540,460,200],[840,1880,520,280],[3160,1920,440,260]].forEach(([cx,cy,rx,ry]) => {
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, -0.15, 0, Math.PI * 2); ctx.fill();
+    });
+    // Subtle sunlit clover & wildflower accents
+    for (let i = 0; i < 65; i++) {
+      const fx = (i * 293 + 120) % (WORLD_W - 200);
+      const fy = (i * 419 + 150) % (WORLD_H - 200);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(254,240,138,0.65)' : 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Blossom Park (South-West)
-    ctx.fillStyle = '#bbf7d0';
-    ctx.beginPath(); ctx.roundRect(220, 1740, 1080, 740, 56); ctx.fill();
+    // Blossom Park & Outdoor Game Class Lawn (South-West)
+    ctx.fillStyle = 'rgba(220, 252, 231, 0.72)';
+    ctx.beginPath(); ctx.roundRect(220, 1740, 1080, 740, 64); ctx.fill();
     ctx.fillStyle = '#fef3c7';
-    ctx.beginPath(); ctx.arc(760, 2050, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(760, 2050, 62, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#d97706'; ctx.lineWidth = 5; ctx.stroke();
     ctx.fillStyle = '#92400e'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🌸 Blossom Park', 760, 2042);
-    ctx.fillText('Recess Gazebo', 760, 2060);
+    ctx.fillText('🌸 Park Outdoor Game Class', 760, 2040);
+    ctx.fillText('Students playing Team Riddles!', 760, 2058);
+    // Live Park Activity Students sitting in a circle!
+    [[700,2088,'👧'],[760,2115,'👦'],[820,2088,'🦊']].forEach(([px,py,em]) => {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '14px sans-serif'; ctx.fillText(em, px, py + 4);
+    });
 
-    // Big Playground & Sports Complex (East)
+    // Big Playground: Running Track + Soccer Stadium + Live PE Sports Activity!
     ctx.fillStyle = '#dc2626';
     ctx.beginPath(); ctx.roundRect(2320, 760, 1140, 720, 200); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(2350, 790, 1080, 660, 174); ctx.stroke();
     ctx.fillStyle = '#16a34a';
     ctx.beginPath(); ctx.roundRect(2430, 860, 920, 520, 24); ctx.fill();
+    // Crisp stadium mowed bands (vivid green)
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let sx = 2450; sx < 3330; sx += 110) ctx.fillRect(sx, 860, 55, 520);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
     ctx.strokeRect(2455, 885, 870, 470);
     ctx.beginPath(); ctx.moveTo(2890, 885); ctx.lineTo(2890, 1355); ctx.stroke();
     ctx.beginPath(); ctx.arc(2890, 1120, 64, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '800 16px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🏟️ BIG PLAYGROUND & ACTION FIELD', 2890, 1090);
+    // Animated live Soccer Ball & PE Practice Drills on the pitch!
+    const ballX = 2890 + Math.sin(worldTime * 2.4) * 140;
+    const ballY = 1120 + Math.cos(worldTime * 3.1) * 55;
+    ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚽', ballX, ballY);
+    ctx.fillStyle = '#fff'; ctx.font = '800 16px Inter, sans-serif';
+    ctx.fillText('🏟️ BIG PLAYGROUND · LIVE PE SPORTS', 2890, 1068);
     ctx.font = '700 13px Inter, sans-serif';
-    ctx.fillText('🏰 Tower Defense Zone (West)   ·   🎖️ Delta Front Line (East)', 2890, 1152);
+    ctx.fillText('🏰 Tower Defense (West)   ·   🎖️ Delta Front Line (East)', 2890, 1172);
 
-    // Grand Campus Avenues & Scenic Roundabout!
+    // Dual Outdoor Basketball Courts (South of Playground!)
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath(); ctx.roundRect(2370, 1525, 380, 195, 16); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.strokeRect(2386, 1540, 348, 165);
+    ctx.beginPath(); ctx.moveTo(2560, 1540); ctx.lineTo(2560, 1705); ctx.stroke();
+    ctx.beginPath(); ctx.arc(2560, 1622, 30, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '800 13px Inter, sans-serif';
+    ctx.fillText('🏀 OUTDOOR BASKETBALL COURTS', 2560, 1626);
+
+    // Olympic Outdoor Swimming Pool Complex (South-East!)
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(340, 550, 3040, 84);   // North Academic Boulevard
-    ctx.fillRect(1700, 540, 124, 1340); // Grand Central Spine (to Lake Pier)
-    ctx.fillRect(360, 1236, 1980, 88);  // Mid Campus Promenade
-    ctx.fillRect(720, 1280, 84, 720);   // Park Walk
+    ctx.beginPath(); ctx.roundRect(2975, 1755, 410, 255, 22); ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
+    const poolG = ctx.createLinearGradient(3010, 1790, 3350, 1975);
+    poolG.addColorStop(0, '#38bdf8'); poolG.addColorStop(1, '#0284c7');
+    ctx.fillStyle = poolG;
+    ctx.beginPath(); ctx.roundRect(3010, 1790, 340, 185, 12); ctx.fill();
+    // Pool swim lanes & animated swimmers!
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    for (let ly = 1827; ly < 1965; ly += 37) { ctx.beginPath(); ctx.moveTo(3018, ly); ctx.lineTo(3342, ly); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // Animated Swimmers doing laps!
+    [0, 1, 2].forEach(idx => {
+      const swX = 3180 + Math.sin(worldTime * (0.9 + idx * 0.25) + idx * 2) * 130;
+      const swY = 1810 + idx * 55;
+      ctx.font = '18px sans-serif'; ctx.fillText('🏊', swX, swY);
+    });
+    // Poolside colorful beach umbrellas & lounge chairs
+    [[2995,1775,'#f43f5e'],[3365,1775,'#f59e0b'],[3365,1990,'#8b5cf6']].forEach(([ux,uy,uc]) => {
+      ctx.fillStyle = uc; ctx.beginPath(); ctx.arc(ux, uy, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    ctx.fillStyle = '#0f172a'; ctx.font = '800 13px Inter, sans-serif';
+    ctx.fillText('🏊 OLYMPIC SWIMMING POOL', 3180, 1998);
+
+    // Spacious Connecting Stone-Paved Boulevards with Crisp Curbs & Crosswalks!
+    ctx.fillStyle = '#cbd5e1'; // curb border
+    ctx.fillRect(332, 542, 3056, 108);
+    ctx.fillRect(1692, 532, 140, 1356);
+    ctx.fillRect(352, 1228, 1996, 108);
+    ctx.fillRect(712, 1272, 100, 736);
+    ctx.fillRect(2280, 1490, 695, 76); // Spacious connector road to Basketball & Swimming Pool!
+
+    ctx.fillStyle = '#f1f5f9'; // bright sunlit stone road surface
+    ctx.fillRect(340, 550, 3040, 92);
+    ctx.fillRect(1700, 540, 124, 1340);
+    ctx.fillRect(360, 1236, 1980, 92);
+    ctx.fillRect(720, 1280, 84, 720);
+    ctx.fillRect(2288, 1498, 680, 60);
+
+    // Center dashed boulevard lines
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.setLineDash([18, 16]);
+    ctx.beginPath(); ctx.moveTo(360, 596); ctx.lineTo(3360, 596); ctx.moveTo(380, 1282); ctx.lineTo(2320, 1282); ctx.stroke();
+    ctx.setLineDash([]);
 
     // Grand Central Fountain Roundabout (Maple Plaza)
     ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(1760, 1280, 148, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(1760, 1280, 152, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 7; ctx.stroke();
     ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(1760, 1280, 48, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(1760, 1280, 40, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(1760, 1280, 12 + ((worldTime * 22) % 24), 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#334155'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('★ MAPLE PLAZA ROUNDABOUT ★', 1760, 1362);
+    ctx.fillText('★ MAPLE PLAZA ROUNDABOUT ★', 1760, 1364);
 
-    // Flowerbeds, Benches, Bleachers, School Bus, Flagpole & Streetlamps
-    const flowerBeds = [
-      {x:580,y:648,w:160,h:28},{x:940,y:648,w:160,h:28},{x:1380,y:648,w:160,h:28},{x:1940,y:648,w:160,h:28},
-      {x:1260,y:1192,w:180,h:28},{x:2040,y:1192,w:180,h:28},{x:520,y:1860,w:120,h:28},{x:880,y:2160,w:120,h:28}
-    ];
+    // Roadside Marble Knowledge Sculptures along the Spacious Boulevards!
+    SCULPTURES.forEach(sc => {
+      ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.beginPath(); ctx.ellipse(sc.x + 4, sc.y + 16, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(sc.x - 18, sc.y - 12, 36, 28, 6); ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sc.x, sc.y - 14, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.icon, sc.x, sc.y - 13);
+    });
+
+    // Flowerbeds, Cozy Roadside Chairs/Benches, Canteen Patio Umbrellas, Bleachers, School Bus & Lamps
+    const flowerBeds = SOLID_FLOWERBEDS;
     const flowerColors = ['#fb7185','#fbbf24','#a78bfa','#38bdf8','#f472b6'];
     flowerBeds.forEach((fb, idx) => {
       ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(fb.x, fb.y, fb.w, fb.h, 8); ctx.fill();
@@ -2823,11 +3284,26 @@ function renderHub(stage) {
       }
     });
 
-    const benches = [[1570,1190],[1900,1190],[1570,1360],[1900,1360],[620,2100],[860,1980],[1620,1740],[1900,1740]];
-    benches.forEach(([bx, by]) => {
-      ctx.fillStyle = '#92400e'; ctx.fillRect(bx, by, 48, 15);
-      ctx.fillStyle = '#b45309'; ctx.fillRect(bx+2, by+2, 44, 4); ctx.fillRect(bx+2, by+9, 44, 4);
+    SOLID_BENCHES.forEach(([bx, by]) => {
+      ctx.fillStyle = '#78350f'; ctx.fillRect(bx, by, 48, 16);
+      ctx.fillStyle = '#d97706'; ctx.fillRect(bx+2, by+2, 44, 5); ctx.fillRect(bx+2, by+9, 44, 5);
     });
+
+    // Outdoor Canteen Dining Umbrellas & Chairs right beside Maple School Canteen!
+    [[1455,1520,'#f97316'],[1455,1605,'#10b981']].forEach(([cx,cy,cc]) => {
+      ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '13px sans-serif'; ctx.fillText('☕', cx, cy + 1);
+    });
+
+    // Lake Biology Field Study Live Scene beside Mirror Lake!
+    ctx.fillStyle = 'rgba(254, 249, 195, 0.88)';
+    ctx.beginPath(); ctx.roundRect(1570, 1790, 210, 44, 12); ctx.fill();
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#065f46'; ctx.font = '800 12px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🔬 Lake Biology Field Study', 1675, 1807);
+    ctx.font = '700 11px Inter, sans-serif';
+    ctx.fillText('🐸 Frogs · 🪷 Lilies · 🦟 Dragonflies', 1675, 1824);
 
     // Stadium Bleachers
     ctx.fillStyle = '#cbd5e1'; ctx.fillRect(2620, 680, 520, 46);
@@ -2842,10 +3318,9 @@ function renderHub(stage) {
     for (let bw = 154; bw < 268; bw += 22) ctx.fillRect(bw, 566, 16, 16);
     ctx.font = '900 10px Inter, sans-serif'; ctx.fillText('SCHOOL BUS 06', 212, 600);
 
-    // Streetlamps
+    // Warm Campus Streetlamps
     const isAfternoon = (STATE.gameMinutes || 480) >= 840;
-    const lamps = [[520,540],[1120,540],[1675,780],[1845,780],[1675,1040],[1845,1040],[1120,1226],[2180,1226],[700,1640]];
-    lamps.forEach(([lx, ly]) => {
+    SOLID_LAMPS.forEach(([lx, ly]) => {
       ctx.fillStyle = '#334155'; ctx.fillRect(lx - 3, ly - 24, 6, 26);
       ctx.fillStyle = isAfternoon ? '#fef08a' : '#e2e8f0';
       ctx.beginPath(); ctx.arc(lx, ly - 26, 7, 0, Math.PI * 2); ctx.fill();
@@ -3033,7 +3508,7 @@ function launchPeriod(p) {
   else if (p.type === 'recess') navigate('class', { subject: 'logic', mode: 'duel' });
   else if (p.type === 'pe') navigate('pe', { sport: 'plane' });
   else if (p.type === 'canteen') openCanteenModal();
-  else if (p.type === 'music') navigate('music', { tab: 'rhythm' });
+  else if (p.type === 'music') navigate('music', { tab: 'museum' });
 }
 
 /* ==========================================================================
@@ -3112,6 +3587,7 @@ function renderClassView(stage, subject, mode) {
           <span id="qHudRight">Score: 0 · Streak: 🔥 0</span>
         </div>
         <div class="question-text" id="qText"></div>
+        <div class="diagram-stage hidden" id="qDiagram"></div>
         <div class="options-grid" id="qOpts"></div>
 
         <div class="powerups-row">
@@ -3134,6 +3610,7 @@ function renderClassView(stage, subject, mode) {
   const qTopic = stage.querySelector('#qTopic');
   const qHudRight = stage.querySelector('#qHudRight');
   const qText = stage.querySelector('#qText');
+  const qDiagram = stage.querySelector('#qDiagram');
   const qOpts = stage.querySelector('#qOpts');
   const explainBox = stage.querySelector('#explainBox');
   const explainText = stage.querySelector('#explainText');
@@ -3223,6 +3700,8 @@ function renderClassView(stage, subject, mode) {
     curQ = QuestionBank.getQuestion(subject);
     qTopic.textContent = `📌 ${curQ.topic}`;
     qText.textContent = curQ.q;
+    if (curQ.svg) { qDiagram.innerHTML = curQ.svg; qDiagram.classList.remove('hidden'); }
+    else { qDiagram.innerHTML = ''; qDiagram.classList.add('hidden'); }
     explainBox.classList.add('hidden');
     qOpts.innerHTML = '';
 
@@ -3440,7 +3919,7 @@ function renderClassView(stage, subject, mode) {
       DELTA FRONT LINE & BASKETBALL HOOPS!
    ========================================================================== */
 function renderPEView(stage, sport) {
-  if (!['plane','tower','delta','hoops'].includes(sport)) sport = 'plane';
+  if (!['plane','tower','delta','typing','hoops'].includes(sport)) sport = 'plane';
   stage.innerHTML = `
     <div class="card">
       <div class="class-header">
@@ -3452,6 +3931,7 @@ function renderPEView(stage, sport) {
           <button class="btn btn-sm ${sport==='plane'?'btn-primary':'btn-soft'}" data-sport="plane">✈️ Sky Striker</button>
           <button class="btn btn-sm ${sport==='tower'?'btn-purple':'btn-soft'}" data-sport="tower">🏰 Tower Defense</button>
           <button class="btn btn-sm ${sport==='delta'?'btn-success':'btn-soft'}" data-sport="delta">🎖️ Delta Front Line</button>
+          <button class="btn btn-sm ${sport==='typing'?'btn-accent':'btn-soft'}" data-sport="typing">⌨️ Typing Dash</button>
           <button class="btn btn-sm ${sport==='hoops'?'btn-accent':'btn-soft'}" data-sport="hoops">🏀 Hoops</button>
         </div>
       </div>
@@ -3784,7 +4264,7 @@ function renderPEView(stage, sport) {
   // =========================================================================
   else if (sport === 'tower') {
     bestEl.textContent = (STATE.subjects.pe.bestSprint || 0);
-    hint.textContent = 'Select a tower above, then tap anywhere on the green grass to build! Defend the school gate for 5 waves!';
+    hint.textContent = 'Strategy: ❄️ Frost slows Fast Drones · 💥 Cannon breaks Armored Drones · Tap an existing tower ($50) to upgrade to Lv.2!';
 
     let running = false, gold = 120, lives = 10, wave = 1, score = 0, selType = 'laser', lastT = 0;
     let towers = [], enemies = [], shots = [], spawnLeft = 0, spawnT = 0;
@@ -3856,9 +4336,16 @@ function renderPEView(stage, sport) {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       const cfg = TOWER_CFG[selType];
       if (gold < cfg.cost) { SFX.wrong(); toast(`Need $${cfg.cost} coins!`); return; }
-      if (towers.some(t => Math.hypot(t.x - x, t.y - y) < 34)) return;
+      const existing = towers.find(t => Math.hypot(t.x - x, t.y - y) < 30);
+      if (existing) {
+        if ((existing.lv || 1) >= 2) { toast('⭐ Tower already at MAX Lv.2!'); return; }
+        if (gold < 50) { SFX.wrong(); toast('Need $50 to upgrade tower to Lv.2!'); return; }
+        gold -= 50; existing.lv = 2; existing.dmg = Math.round(existing.dmg * 1.65); existing.range += 28;
+        SFX.fanfare(); toast(`⬆️ Upgraded ${existing.icon} Tower to Lv.2!`);
+        return;
+      }
       gold -= cfg.cost; SFX.click();
-      towers.push({ x, y, type: selType, cd: 0, ...cfg });
+      towers.push({ x, y, type: selType, lv: 1, cd: 0, ...cfg });
     });
 
     function loop(now) {
@@ -3902,11 +4389,14 @@ function renderPEView(stage, sport) {
           if (spawnT <= 0) {
             spawnLeft--; spawnT = Math.max(0.45, 1.05 - wave * 0.1);
             const bossDrone = (spawnLeft === 0 && wave >= 3);
+            const isFast = !bossDrone && wave >= 2 && Math.random() < 0.3;
+            const isArmored = !bossDrone && !isFast && wave >= 2 && Math.random() < 0.35;
+            const hpVal = bossDrone ? 130 + wave * 45 : isArmored ? 48 + wave * 22 : isFast ? 18 + wave * 8 : 26 + wave * 14;
             enemies.push({
               x: path[0].x, y: path[0].y, seg: 0,
-              hp: bossDrone ? 90 + wave * 35 : 22 + wave * 14,
-              maxHp: bossDrone ? 90 + wave * 35 : 22 + wave * 14,
-              spd: bossDrone ? 48 : 65 + wave * 8, slowT: 0, boss: bossDrone
+              hp: hpVal, maxHp: hpVal,
+              spd: bossDrone ? 48 : isFast ? 115 + wave * 10 : isArmored ? 50 + wave * 4 : 70 + wave * 8,
+              slowT: 0, boss: bossDrone, fast: isFast, armored: isArmored
             });
           }
         } else if (enemies.length === 0) {
@@ -3937,8 +4427,9 @@ function renderPEView(stage, sport) {
                 enemies.forEach(en => { if (Math.hypot(en.x - tgt.x, en.y - tgt.y) <= t.splash) { en.hp -= t.dmg; en.flash = 0.14; } });
                 SFX.boom();
               } else {
-                tgt.hp -= t.dmg; tgt.flash = 0.12;
-                if (t.slow) tgt.slowT = 1.6;
+                const effDmg = (tgt.armored && t.type === 'laser') ? Math.max(3, Math.round(t.dmg * 0.45)) : t.dmg;
+                tgt.hp -= effDmg; tgt.flash = 0.12;
+                if (t.slow) tgt.slowT = 2.0;
                 SFX.hit();
               }
             }
@@ -4100,15 +4591,18 @@ function renderPEView(stage, sport) {
         spawnT -= dt;
         if (spawnT <= 0) {
           spawnT = Math.max(0.45, 1.15 - wave * 0.08);
-          const armored = Math.random() < 0.3;
+          const roll = Math.random();
+          const armored = roll < 0.28;
+          const recon = !armored && roll < 0.56;
           targets.push({
             x: 40 + Math.random() * (w - 80), y: h * 0.32,
-            vy: armored ? 36 : 56 + wave * 6,
-            hp: armored ? 3 : 1, maxHp: armored ? 3 : 1, r: armored ? 22 : 16, armored
+            vx: recon ? (Math.random() < 0.5 ? 75 : -75) : 0,
+            vy: armored ? 34 + wave * 3 : recon ? 78 + wave * 8 : 54 + wave * 6,
+            hp: armored ? 4 : 1, maxHp: armored ? 4 : 1, r: armored ? 23 : 16, armored, recon
           });
         }
         targets.forEach(t => {
-          t.y += t.vy * dt;
+          t.y += t.vy * dt; if (t.vx) { t.x += t.vx * dt; if (t.x < 30 || t.x > w - 30) t.vx *= -1; }
           if (t.hp <= 0) { t.dead = true; score += t.armored ? 30 : 12; }
           if (t.y > h - 64) { t.dead = true; baseHp -= t.armored ? 20 : 10; SFX.wrong(); if (baseHp <= 0) endDelta(); }
         });
@@ -4167,6 +4661,219 @@ function renderPEView(stage, sport) {
   }
 
   // =========================================================================
+  // GAME 4: ⌨️ CUTE ANIMATED KEYBOARD TYPING DASH!
+  // =========================================================================
+  else if (sport === 'typing') {
+    bestEl.textContent = (STATE.subjects.pe.bestHoops || 0) + ' pts';
+    hint.textContent = 'Type the English words on the cute floating balloons using your keyboard (or tap letters below on iPhone/iPad)!';
+
+    const TYPING_WORDS = [
+      ['galaxy','星系'],['planet','行星'],['gravity','重力'],['oxygen','氧气'],['matter','物质'],
+      ['atom','原子'],['energy','能量'],['rocket','火箭'],['comet','彗星'],['orbit','轨道'],
+      ['forest','森林'],['ocean','海洋'],['island','岛屿'],['bridge','桥梁'],['garden','花园'],
+      ['canyon','峡谷'],['desert','沙漠'],['river','河流'],['valley','山谷'],['castle','城堡'],
+      ['rhythm','节奏'],['melody','旋律'],['violin','小提琴'],['flute','长笛'],['brass','铜管'],
+      ['chord','和弦'],['tempo','速度'],['piano','钢琴'],['choir','合唱团'],['music','音乐'],
+      ['brave','勇敢的'],['curious','好奇的'],['clever','聪明的'],['bright','明亮的'],['gentle','温柔的'],
+      ['honest','诚实的'],['kindly','友善地'],['active','活跃的'],['wonder','奇迹'],['dream','梦想'],
+      ['school','学校'],['pencil','铅笔'],['library','图书馆'],['science','科学'],['history','历史'],
+      ['puzzle','谜题'],['answer','答案'],['future','未来'],['friend','朋友'],['victory','胜利']
+    ];
+    const CUTE_PALS = ['🐱','🦊','🐼','🦉','🐰','🦄','🐻','🐸'];
+    const BALLOON_COLS = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185'];
+
+    // Add optional compact on-screen QWERTY tap keyboard for iPhone/iPad right below canvas!
+    const kbDiv = document.createElement('div');
+    kbDiv.className = 'typing-kb';
+    'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').forEach(ch => {
+      const kb = document.createElement('button');
+      kb.className = 'typing-key'; kb.textContent = ch;
+      kb.addEventListener('mousedown', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
+      kb.addEventListener('touchstart', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
+      kbDiv.appendChild(kb);
+    });
+    stage.querySelector('#peWrap').after(kbDiv);
+
+    let running = false, score = 0, streak = 0, wordsPopped = 0, charsTyped = 0, charsWrong = 0, timeLeft = 60, lastT = 0;
+    let balloons = [], sparks = [], popups = [], spawnT = 0, activeBalloon = null;
+    const scaleNotes = [60, 62, 64, 65, 67, 69, 71, 72];
+
+    function spawnBalloon() {
+      const w = W();
+      const [word, zh] = TYPING_WORDS[Math.floor(Math.random() * TYPING_WORDS.length)];
+      if (balloons.some(b => b.word === word)) return;
+      balloons.push({
+        word, zh, typed: 0,
+        x: 75 + Math.random() * Math.max(120, w - 150),
+        y: H() + 36,
+        vy: 34 + Math.min(35, wordsPopped * 1.4),
+        wobble: Math.random() * Math.PI * 2,
+        pal: CUTE_PALS[Math.floor(Math.random() * CUTE_PALS.length)],
+        col: BALLOON_COLS[Math.floor(Math.random() * BALLOON_COLS.length)],
+        bounce: 0
+      });
+    }
+
+    function startTyping() {
+      SFX.whistle();
+      running = true; score = 0; streak = 0; wordsPopped = 0; charsTyped = 0; charsWrong = 0; timeLeft = 60;
+      balloons = []; sparks = []; popups = []; activeBalloon = null; spawnT = 0.2;
+      spawnBalloon(); spawnBalloon();
+      overlay.classList.add('hidden');
+      lastT = performance.now();
+    }
+
+    function endTyping() {
+      running = false; SFX.fanfare();
+      const acc = charsTyped + charsWrong > 0 ? Math.round((charsTyped / (charsTyped + charsWrong)) * 100) : 100;
+      const wpm = Math.round(charsTyped / 5);
+      STATE.subjects.pe.played++;
+      if (score > (STATE.subjects.pe.bestHoops || 0)) STATE.subjects.pe.bestHoops = score;
+      bestEl.textContent = STATE.subjects.pe.bestHoops + ' pts';
+      markPeriodDone('pe');
+      const xp = 18 + Math.floor(score / 6), st = 6 + Math.floor(score / 15);
+      addRewards(xp, st);
+      overlay.innerHTML = `
+        <h3>⌨️ Typing Dash Complete! Score: ${score}</h3>
+        <p>Popped <strong>${wordsPopped} words</strong> · Speed: <strong>${wpm} WPM</strong> · Accuracy: <strong>${acc}%</strong>! Earned <strong>+${xp} XP</strong> & <strong>+${st} ⭐</strong>!</p>
+        <button class="btn btn-accent" id="peRestart">Type Again ⌨️</button>
+      `;
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#peRestart').addEventListener('click', startTyping);
+    }
+
+    overlay.innerHTML = `
+      <h3>⌨️ Cute Keyboard Typing Dash!</h3>
+      <p>Adorable animal balloons are floating up with Grade 6 English words! Type each word quickly to pop them with sparkles, musical chimes, and Chinese meanings!</p>
+      <button class="btn btn-accent" id="peStart">Start Typing! ⌨️</button>
+    `;
+    overlay.querySelector('#peStart').addEventListener('click', startTyping);
+
+    function handleTypeChar(ch) {
+      if (!running || !/^[a-z]$/.test(ch)) return;
+      if (!activeBalloon || activeBalloon.dead) {
+        // Lock onto highest balloon starting with ch
+        const cands = balloons.filter(b => !b.dead && b.word[0] === ch).sort((a,b) => a.y - b.y);
+        if (cands.length) activeBalloon = cands[0];
+        else { charsWrong++; streak = 0; SFX.wrong(); return; }
+      }
+      if (activeBalloon.word[activeBalloon.typed] === ch) {
+        activeBalloon.typed++;
+        activeBalloon.bounce = 1;
+        charsTyped++;
+        SFX.playNote(scaleNotes[(activeBalloon.typed - 1) % scaleNotes.length], 0.16, 'marimba');
+        for (let i = 0; i < 6; i++) {
+          sparks.push({ x: activeBalloon.x, y: activeBalloon.y, vx: (Math.random()-0.5)*180, vy: (Math.random()-0.5)*180, c: '#fde047', life: 0.4 });
+        }
+        if (activeBalloon.typed >= activeBalloon.word.length) {
+          activeBalloon.dead = true;
+          streak++; wordsPopped++;
+          const pts = 10 + activeBalloon.word.length * 2 + Math.min(15, streak * 2);
+          score += pts;
+          SFX.correct();
+          for (let i = 0; i < 16; i++) {
+            sparks.push({ x: activeBalloon.x, y: activeBalloon.y, vx: (Math.random()-0.5)*260, vy: (Math.random()-0.5)*260, c: activeBalloon.col, life: 0.65 });
+          }
+          popups.push({ x: activeBalloon.x, y: activeBalloon.y - 10, txt: `✨ ${activeBalloon.word} (${activeBalloon.zh}) +${pts}!`, life: 1.15 });
+          activeBalloon = null;
+          spawnBalloon();
+        }
+      } else {
+        charsWrong++; streak = 0; SFX.wrong();
+      }
+    }
+
+    const onKD = e => {
+      if (!running) return;
+      if (e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        handleTypeChar(e.key.toLowerCase());
+      }
+    };
+    window.addEventListener('keydown', onKD);
+
+    function loop(now) {
+      rafId = requestAnimationFrame(loop);
+      const dt = Math.min(0.035, (now - (lastT || now)) / 1000);
+      lastT = now;
+      const w = W(), h = H();
+
+      // Cute Sunny Sky & Fluffy Clouds Backdrop
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#38bdf8'); g.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // Soft rolling hills at bottom
+      ctx.fillStyle = '#86efac';
+      ctx.beginPath(); ctx.ellipse(w * 0.25, h + 18, w * 0.4, 58, 0, 0, Math.PI * 2); ctx.ellipse(w * 0.78, h + 14, w * 0.42, 64, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (running) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) { timeLeft = 0; endTyping(); }
+        spawnT -= dt;
+        if (spawnT <= 0 && balloons.length < 4) { spawnBalloon(); spawnT = 1.75; }
+
+        balloons.forEach(b => {
+          b.y -= b.vy * dt;
+          b.wobble += dt * 3;
+          if (b.bounce > 0) b.bounce = Math.max(0, b.bounce - dt * 5);
+          if (b.y < -36) { b.dead = true; if (activeBalloon === b) activeBalloon = null; streak = 0; }
+        });
+        balloons = balloons.filter(b => !b.dead);
+        hudLeft.textContent = `⌨️ Score: ${score} · Words: ${wordsPopped} · 🔥 ${streak}`;
+        hudRight.textContent = `⏱️ ${Math.ceil(timeLeft)}s`;
+      }
+
+      // Draw Cute Animal Balloons
+      balloons.forEach(b => {
+        const bx = b.x + Math.sin(b.wobble) * 10;
+        const sc = 1 + b.bounce * 0.22;
+        const isLocked = (activeBalloon === b);
+        ctx.save(); ctx.translate(bx, b.y); ctx.scale(sc, sc);
+        // String
+        ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(0, 52); ctx.stroke();
+        // Balloon body
+        ctx.fillStyle = b.col;
+        ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isLocked ? '#fde047' : '#fff'; ctx.lineWidth = isLocked ? 4 : 2.5; ctx.stroke();
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.pal, 0, 1);
+
+        // Word Pill underneath balloon
+        const tw = Math.max(76, b.word.length * 13 + 22);
+        ctx.fillStyle = isLocked ? '#1e293b' : 'rgba(15,23,42,0.82)';
+        ctx.beginPath(); ctx.roundRect(-tw / 2, 34, tw, 28, 10); ctx.fill();
+        ctx.font = '900 16px Inter, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const donePart = b.word.slice(0, b.typed);
+        const remPart = b.word.slice(b.typed);
+        const fullW = ctx.measureText(b.word).width;
+        const startX = -fullW / 2;
+        ctx.fillStyle = '#4ade80'; ctx.fillText(donePart, startX, 48);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(remPart, startX + ctx.measureText(donePart).width, 48);
+        ctx.restore();
+      });
+
+      // Sparkles & Chinese Meaning Popups
+      sparks.forEach(p => {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+      sparks = sparks.filter(p => p.life > 0); ctx.globalAlpha = 1;
+
+      popups.forEach(p => {
+        p.y -= 36 * dt; p.life -= dt; ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = '#1e293b'; ctx.font = '900 15px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.txt, p.x, p.y);
+      });
+      popups = popups.filter(p => p.life > 0); ctx.globalAlpha = 1;
+    }
+
+    rafId = requestAnimationFrame(loop);
+    cleanupActive = () => { cancelAnimationFrame(rafId); window.removeEventListener('resize', resize); window.removeEventListener('keydown', onKD); };
+  }
+
+    // =========================================================================
   // GAME 4: 🏀 BASKETBALL ARCADE HOOPS (CLASSIC PE)
   // =========================================================================
   else {
@@ -4270,19 +4977,34 @@ const PIANO_BLACK = [
   { midi: 70, name: 'A♯', left: 71.8, kb: 'U' }
 ];
 
+const INSTRUMENTS_MUSEUM = [
+  { name: 'Violin', zh: '小提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 69, inst: 'piano', fact: 'Smallest & highest-pitched bowed string instrument in the orchestra; played with a horsehair bow.' },
+  { name: 'Cello', zh: '大提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 55, inst: 'piano', fact: 'Rests on the floor with an endpin and produces warm, rich bass-to-tenor melodies.' },
+  { name: 'Concert Harp', zh: '竖琴', fam: 'Strings · 弦乐', icon: '🎼', midi: 72, inst: 'marimba', fact: 'Has 47 plucked strings and 7 foot pedals to create dreamy, sparkling arpeggios.' },
+  { name: 'Flute', zh: '长笛', fam: 'Woodwind · 木管', icon: '🪈', midi: 76, inst: 'piano', fact: 'Made of silver or gold today, yet belongs to woodwinds because air splits across an embouchure hole.' },
+  { name: 'Clarinet', zh: '单簧管', fam: 'Woodwind · 木管', icon: '🎷', midi: 64, inst: 'piano', fact: 'Uses a single bamboo reed that vibrates rapidly to create a smooth, expressive tone.' },
+  { name: 'Saxophone', zh: '萨克斯', fam: 'Woodwind · 木管', icon: '🎷', midi: 62, inst: 'synth', fact: 'Invented by Adolphe Sax in the 1840s; made of brass but classified as a woodwind due to its reed!' },
+  { name: 'Trumpet', zh: '小号', fam: 'Brass · 铜管', icon: '🎺', midi: 70, inst: 'synth', fact: 'Brightest brass instrument; players buzz their lips into a cup mouthpiece and press 3 valves.' },
+  { name: 'Trombone', zh: '长号', fam: 'Brass · 铜管', icon: '🎺', midi: 58, inst: 'synth', fact: 'Uses a telescoping U-shaped slide instead of valves to glide smoothly between pitches.' },
+  { name: 'Tuba', zh: '大号', fam: 'Brass · 铜管', icon: '📯', midi: 48, inst: 'synth', fact: 'Largest and lowest-pitched brass instrument, anchoring the bass foundation of the orchestra!' },
+  { name: 'Timpani', zh: '定音鼓', fam: 'Percussion · 打击乐', icon: '🥁', midi: 50, inst: 'marimba', fact: 'Large copper kettle drums with foot pedals that tune exact musical notes!' },
+  { name: 'Xylophone', zh: '木琴', fam: 'Percussion · 打击乐', icon: '🪘', midi: 74, inst: 'marimba', fact: 'Wooden bars arranged like a keyboard, struck with mallets for crisp, bright melodies.' },
+  { name: 'Grand Piano', zh: '三角钢琴', fam: 'Keyboard · 键盘乐', icon: '🎹', midi: 60, inst: 'piano', fact: 'Has 88 keys! Pressing a key swings a felt hammer against steel strings — both string & percussion!' }
+];
+
 function renderMusicView(stage, tab) {
+  if (!['museum','puzzles','rhythm'].includes(tab)) tab = 'museum';
   stage.innerHTML = `
     <div class="card">
       <div class="class-header">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-soft btn-sm" id="btnBackHub">← Campus</button>
-          <h2 style="margin:0; font-size:20px;">🎵 Ms. Harmony's Music Studio</h2>
+          <h2 style="margin:0; font-size:20px;">🎵 Ms. Harmony's Music & Instrument Hall</h2>
         </div>
         <div class="mode-tabs">
-          <button class="btn btn-sm ${tab==='rhythm'?'btn-purple':'btn-soft'}" data-tab="rhythm">🎹 Rhythm Catcher</button>
-          <button class="btn btn-sm ${tab==='echo'?'btn-primary':'btn-soft'}" data-tab="echo">👂 Melody Echo</button>
-          <button class="btn btn-sm ${tab==='puzzles'?'btn-accent':'btn-soft'}" data-tab="puzzles">🧠 Music Puzzles</button>
-          <button class="btn btn-sm ${tab==='studio'?'btn-success':'btn-soft'}" data-tab="studio">🎼 Jukebox & Piano</button>
+          <button class="btn btn-sm ${tab==='museum'?'btn-primary':'btn-soft'}" data-tab="museum">🎺 Instrument Museum</button>
+          <button class="btn btn-sm ${tab==='puzzles'?'btn-accent':'btn-soft'}" data-tab="puzzles">🧠 Music Knowledge Quiz</button>
+          <button class="btn btn-sm ${tab==='rhythm'?'btn-purple':'btn-soft'}" data-tab="rhythm">🎵 Rhythm Beat Tap</button>
         </div>
       </div>
       <div id="musicBody"></div>
@@ -4296,314 +5018,64 @@ function renderMusicView(stage, tab) {
 
   const body = stage.querySelector('#musicBody');
 
-  // ---------- TAB 1: RHYTHM BEAT CATCHER ----------
-  if (tab === 'rhythm') {
+  // ---------- TAB 1: ORCHESTRA INSTRUMENT MUSEUM (LEARN & LISTEN!) ----------
+  if (tab === 'museum') {
     body.innerHTML = `
-      <div class="canvas-wrap">
-        <div class="canvas-hud">
-          <div class="canvas-pill" id="rHudLeft">Score: 0 · 🔥 0</div>
-          <div class="canvas-pill" id="rHudRight">Notes Left: 32</div>
-        </div>
-        <canvas id="rCanvas"></canvas>
-        <div class="canvas-overlay" id="rOverlay">
-          <h3>🎹 Rhythm Beat Catcher</h3>
-          <p>Catch the falling musical notes right as they cross the golden line! Press <strong>D, F, J, K</strong> or tap the 4 colorful pads below.</p>
-          <button class="btn btn-purple" id="rStart">Play Concert! 🎵</button>
-        </div>
-      </div>
-      <div class="rhythm-pads">
-        <button class="rhythm-pad" data-lane="0" style="background:#ef4444;">D · Do</button>
-        <button class="rhythm-pad" data-lane="1" style="background:#f59e0b;">F · Mi</button>
-        <button class="rhythm-pad" data-lane="2" style="background:#10b981;">J · Sol</button>
-        <button class="rhythm-pad" data-lane="3" style="background:#3b82f6;">K · Do5</button>
-      </div>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">Tap any instrument card to hear a musical sample, learn its orchestra family, and study for the Music Knowledge Quiz! (No tricky piano key typing needed!)</p>
+      <div class="inst-grid" id="instGrid"></div>
     `;
-
-    const canvas = body.querySelector('#rCanvas');
-    const ctx = canvas.getContext('2d');
-    const overlay = body.querySelector('#rOverlay');
-    const hudL = body.querySelector('#rHudLeft');
-    const hudR = body.querySelector('#rHudRight');
-    const laneColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
-    const laneMidis = [60, 64, 67, 72];
-    const laneKeys = ['d', 'f', 'j', 'k'];
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    let running = false, score = 0, combo = 0, spawned = 0, totalNotes = 32;
-    let notes = [], popups = [], spawnTimer = 0, lastT = 0, rafId = null;
-    const melodyPattern = [0,1,2,3, 2,1,0,2, 1,2,3,2, 0,0,1,2, 3,2,1,0, 2,3,2,1, 0,2,1,3, 2,1,0,3];
-
-    function startRhythm() {
-      SFX.ensure();
-      running = true; score = 0; combo = 0; spawned = 0;
-      notes = []; popups = []; spawnTimer = 0.25;
-      overlay.classList.add('hidden');
-      lastT = performance.now();
-    }
-
-    function endRhythm() {
-      running = false;
-      SFX.fanfare();
-      if (score > STATE.subjects.music.bestRhythm) STATE.subjects.music.bestRhythm = score;
-      markPeriodDone('music');
-      const xp = 18 + Math.floor(score / 8), st = 6 + Math.floor(score / 20);
-      addRewards(xp, st);
-      overlay.innerHTML = `
-        <h3>🎶 Bravo! Concert Score: ${score}</h3>
-        <p>The whole class is cheering! Earned <strong>+${xp} XP</strong> & <strong>+${st} ⭐</strong>!</p>
-        <button class="btn btn-purple" id="rRestart">Play Encore 🔄</button>
+    const grid = body.querySelector('#instGrid');
+    let explored = new Set();
+    INSTRUMENTS_MUSEUM.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'inst-card';
+      card.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:30px;">${item.icon}</span>
+          <span class="inst-fam">${item.fam}</span>
+        </div>
+        <div style="font-weight:900; font-size:16px;">${item.name} <span style="color:var(--muted); font-size:13px;">(${item.zh})</span></div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.45;">${item.fact}</div>
+        <div style="font-size:12px; font-weight:800; color:var(--primary); margin-top:4px;">🔊 Tap to Hear Sample</div>
       `;
-      overlay.classList.remove('hidden');
-      overlay.querySelector('#rRestart').addEventListener('click', startRhythm);
-    }
-
-    overlay.querySelector('#rStart').addEventListener('click', startRhythm);
-
-    function hitLane(lane) {
-      if (!running) return;
-      const h = canvas.getBoundingClientRect().height || 430;
-      const hitY = h - 62;
-      const pad = body.querySelector(`.rhythm-pad[data-lane="${lane}"]`);
-      if (pad) { pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 110); }
-
-      // Find closest note in this lane
-      let best = null, bestDist = 999;
-      notes.forEach(n => {
-        if (!n.hit && n.lane === lane) {
-          const d = Math.abs(n.y - hitY);
-          if (d < bestDist) { bestDist = d; best = n; }
+      card.addEventListener('click', () => {
+        card.classList.add('playing');
+        setTimeout(() => card.classList.remove('playing'), 550);
+        // Play a pleasant 3-note arpeggio in that instrument's range!
+        [0, 4, 7].forEach((off, idx) => SFX.playNote(item.midi + off, 0.34, item.inst, idx * 0.14));
+        if (!explored.has(item.name)) {
+          explored.add(item.name);
+          addRewards(4, 2);
+          if (explored.size === 4) {
+            markPeriodDone('music');
+            toast('🎵 Explored 4 orchestra instruments! Music period completed!');
+          }
         }
       });
-
-      if (best && bestDist < 54) {
-        best.hit = true;
-        combo++;
-        const perfect = bestDist < 24;
-        const pts = (perfect ? 15 : 10) + Math.min(10, combo);
-        score += pts;
-        SFX.playNote(laneMidis[lane], 0.28, 'marimba');
-        popups.push({ x: (lane + 0.5) * (canvas.getBoundingClientRect().width / 4), y: hitY - 24, txt: perfect ? '✨ PERFECT!' : '👍 GREAT!', c: perfect ? '#fde047' : '#34d399', life: 0.7 });
-      } else {
-        combo = 0;
-        SFX.playNote(laneMidis[lane] - 12, 0.12, 'synth', 0, 0.06);
-      }
-    }
-
-    body.querySelectorAll('.rhythm-pad').forEach(p => {
-      p.addEventListener('mousedown', () => hitLane(parseInt(p.dataset.lane, 10)));
-      p.addEventListener('touchstart', e => { e.preventDefault(); hitLane(parseInt(p.dataset.lane, 10)); });
+      grid.appendChild(card);
     });
-    const onKD = e => {
-      const idx = laneKeys.indexOf(e.key.toLowerCase());
-      if (idx !== -1) hitLane(idx);
-    };
-    window.addEventListener('keydown', onKD);
-
-    function loop(now) {
-      rafId = requestAnimationFrame(loop);
-      const dt = Math.min(0.035, (now - (lastT || now)) / 1000);
-      lastT = now;
-      const w = canvas.getBoundingClientRect().width || 640;
-      const h = canvas.getBoundingClientRect().height || 430;
-      const hitY = h - 62;
-      const lw = w / 4;
-
-      // Stage backdrop
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#0f172a');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-
-      // Lanes
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, h); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.beginPath(); ctx.arc(i * lw + lw / 2, hitY, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = laneColors[i]; ctx.lineWidth = 3; ctx.stroke();
-      }
-      // Hit line
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(w, hitY); ctx.stroke();
-
-      if (running) {
-        spawnTimer -= dt;
-        if (spawnTimer <= 0 && spawned < totalNotes) {
-          notes.push({ lane: melodyPattern[spawned % melodyPattern.length], y: -20, hit: false });
-          spawned++;
-          spawnTimer = 0.48;
-        }
-        notes.forEach(n => {
-          n.y += 255 * dt;
-          if (!n.hit && n.y > hitY + 56) { n.hit = true; combo = 0; }
-        });
-        notes = notes.filter(n => !n.hit && n.y < h + 40);
-
-        hudL.textContent = `🎵 Score: ${score} · 🔥 ${combo}`;
-        hudR.textContent = `Remaining: ${Math.max(0, totalNotes - spawned + notes.length)}`;
-        if (spawned >= totalNotes && notes.length === 0) endRhythm();
-      }
-
-      // Draw Notes
-      notes.forEach(n => {
-        const cx = n.lane * lw + lw / 2;
-        ctx.fillStyle = laneColors[n.lane];
-        ctx.beginPath(); ctx.arc(cx, n.y, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('♪', cx, n.y + 1);
-      });
-
-      popups.forEach(p => {
-        p.y -= 40 * dt; p.life -= dt;
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.c; ctx.font = '800 16px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(p.txt, p.x, p.y);
-      });
-      popups = popups.filter(p => p.life > 0);
-      ctx.globalAlpha = 1;
-    }
-
-    rafId = requestAnimationFrame(loop);
-    cleanupActive = () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('keydown', onKD);
-    };
   }
 
-  // ---------- TAB 2: MELODY ECHO ("SIMON SAYS" EAR TRAINER) ----------
-  else if (tab === 'echo') {
-    let seq = [], userIdx = 0, round = 0, locked = true, timers = [];
-
-    body.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <div>
-          <strong style="font-size:16px;" id="echoStatus">Press Start to hear Ms. Harmony's melody!</strong>
-          <div style="font-size:13px; color:var(--muted);">Watch & listen carefully, then repeat the notes on the piano below.</div>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-soft btn-sm" id="btnReplayEcho" disabled>🔊 Replay Melody</button>
-          <button class="btn btn-primary btn-sm" id="btnStartEcho">▶ Start Round</button>
-        </div>
-      </div>
-      <div class="piano-wrap"><div class="piano-keys" id="echoPiano"></div></div>
-    `;
-
-    const statusEl = body.querySelector('#echoStatus');
-    const pianoEl = body.querySelector('#echoPiano');
-    const btnReplay = body.querySelector('#btnReplayEcho');
-    const btnStart = body.querySelector('#btnStartEcho');
-
-    function buildEchoKeys() {
-      pianoEl.innerHTML = '';
-      PIANO_WHITE.forEach(k => {
-        const d = document.createElement('div');
-        d.className = 'white-key';
-        d.dataset.midi = k.midi;
-        d.innerHTML = `<span>${k.name}</span><span class="kb-hint">${k.kb}</span>`;
-        d.addEventListener('mousedown', () => pressEchoKey(k.midi));
-        d.addEventListener('touchstart', e => { e.preventDefault(); pressEchoKey(k.midi); });
-        pianoEl.appendChild(d);
-      });
-    }
-    buildEchoKeys();
-
-    function flashKey(midi, cls = 'highlight', ms = 320) {
-      const el = pianoEl.querySelector(`[data-midi="${midi}"]`);
-      if (!el) return;
-      el.classList.add(cls);
-      setTimeout(() => el.classList.remove(cls), ms);
-    }
-
-    function playSeq() {
-      locked = true;
-      timers.forEach(clearTimeout); timers = [];
-      statusEl.textContent = `👂 Listen to Round ${round} (${seq.length} notes)...`;
-      seq.forEach((midi, i) => {
-        timers.push(setTimeout(() => {
-          SFX.playNote(midi, 0.38, 'piano');
-          flashKey(midi, 'highlight', 300);
-        }, i * 440 + 200));
-      });
-      timers.push(setTimeout(() => {
-        locked = false;
-        userIdx = 0;
-        statusEl.textContent = `🎹 Your turn! Play ${seq.length} notes!`;
-        btnReplay.disabled = false;
-      }, seq.length * 440 + 360));
-    }
-
-    function nextRound() {
-      round++;
-      const pool = PIANO_WHITE.map(k => k.midi);
-      seq.push(pool[Math.floor(Math.random() * pool.length)]);
-      playSeq();
-    }
-
-    function pressEchoKey(midi) {
-      SFX.playNote(midi, 0.32, 'piano');
-      flashKey(midi, 'active', 180);
-      if (locked) return;
-      if (midi === seq[userIdx]) {
-        userIdx++;
-        if (userIdx >= seq.length) {
-          locked = true;
-          SFX.correct();
-          if (round > STATE.subjects.music.bestEcho) STATE.subjects.music.bestEcho = round;
-          markPeriodDone('music');
-          addRewards(10, 4);
-          statusEl.textContent = `🎉 Perfect Echo! Round ${round} cleared (+10 XP, +4 ⭐)!`;
-          timers.push(setTimeout(nextRound, 1000));
-        }
-      } else {
-        locked = true;
-        SFX.wrong();
-        statusEl.textContent = `😅 Missed on Round ${round}! Press Start to try again.`;
-        seq = []; round = 0; btnReplay.disabled = true;
-      }
-    }
-
-    btnStart.addEventListener('click', () => { seq = []; round = 0; nextRound(); });
-    btnReplay.addEventListener('click', () => { if (seq.length) playSeq(); });
-    const onKD = e => {
-      const k = PIANO_WHITE.find(x => x.kb.toLowerCase() === e.key.toLowerCase());
-      if (k) pressEchoKey(k.midi);
-    };
-    window.addEventListener('keydown', onKD);
-    cleanupActive = () => { timers.forEach(clearTimeout); window.removeEventListener('keydown', onKD); };
-  }
-
-  // ---------- TAB 3: INTELLIGENT MUSIC PUZZLES (Audio + Theory!) ----------
+  // ---------- TAB 2: MUSIC & INSTRUMENT KNOWLEDGE QUIZ ----------
   else if (tab === 'puzzles') {
     let cur = null, answered = false, pScore = 0, audioTimers = [];
-
     body.innerHTML = `
       <div class="chalkboard">
         <div class="chalk-meta">
-          <span id="mpTopic">🎵 Music Puzzle</span>
+          <span id="mpTopic">🎵 Music & Instrument Knowledge</span>
           <span id="mpScore">Score: 0</span>
         </div>
         <div class="question-text" id="mpText"></div>
         <div id="mpAudioRow" style="margin-bottom:14px;" class="hidden">
-          <button class="btn btn-accent btn-sm" id="btnPlayClue">🔊 Listen to Audio Clue</button>
+          <button class="btn btn-accent btn-sm" id="btnPlayClue">🔊 Listen to Melody Clue</button>
         </div>
         <div class="options-grid" id="mpOpts"></div>
         <div class="explain-box hidden" id="mpExplain">
           <div id="mpExplainText"></div>
-          <button class="btn btn-accent btn-sm" id="btnMpNext">Next Puzzle →</button>
+          <button class="btn btn-accent btn-sm" id="btnMpNext">Next Question →</button>
         </div>
       </div>
     `;
-
     const mpTopic = body.querySelector('#mpTopic');
     const mpScore = body.querySelector('#mpScore');
     const mpText = body.querySelector('#mpText');
@@ -4616,60 +5088,36 @@ function renderMusicView(stage, tab) {
     function stopAudio() { audioTimers.forEach(clearTimeout); audioTimers = []; }
 
     function makeAudioPuzzle() {
-      if (Math.random() < 0.5) {
-        // Guess the Classic Melody!
-        const song = SONGS[Math.floor(Math.random() * SONGS.length)];
-        const others = SONGS.filter(s => s.name !== song.name).sort(() => Math.random() - 0.5).slice(0, 3);
-        const opts = [song.name, ...others.map(s => s.name)].sort(() => Math.random() - 0.5);
-        return {
-          topic: '🎧 Ear Training · Guess the Melody',
-          q: 'Listen closely to this melody! Which famous tune is being played?',
-          opts, a: opts.indexOf(song.name),
-          explain: `That melody is "${song.name}"!`,
-          play: () => {
-            stopAudio();
-            song.notes.slice(0, 8).forEach((m, i) => {
-              audioTimers.push(setTimeout(() => SFX.playNote(m, 0.34, 'piano'), i * song.tempo));
-            });
-          }
-        };
-      } else {
-        // Higher or Lower Pitch Puzzle!
-        const n1 = 60 + Math.floor(Math.random() * 10);
-        const diff = (Math.random() < 0.5 ? 1 : -1) * (2 + Math.floor(Math.random() * 5));
-        const n2 = n1 + diff;
-        const ans = diff > 0 ? 'Higher in pitch ⬆️' : 'Lower in pitch ⬇️';
-        return {
-          topic: '🎧 Ear Training · Pitch Direction',
-          q: 'Listen to the TWO notes. Is the second note HIGHER or LOWER than the first note?',
-          opts: ['Higher in pitch ⬆️', 'Lower in pitch ⬇️', 'Exactly the same pitch ➡️', 'Silence 🔇'],
-          a: diff > 0 ? 0 : 1,
-          explain: `The second note moved ${Math.abs(diff)} semitones ${diff > 0 ? 'up (higher)' : 'down (lower)'}!`,
-          play: () => {
-            stopAudio();
-            SFX.playNote(n1, 0.45, 'piano', 0);
-            audioTimers.push(setTimeout(() => SFX.playNote(n2, 0.55, 'piano'), 550));
-          }
-        };
-      }
+      const song = SONGS[Math.floor(Math.random() * SONGS.length)];
+      const others = SONGS.filter(s => s.name !== song.name).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [song.name, ...others.map(s => s.name)].sort(() => Math.random() - 0.5);
+      return {
+        topic: '🎧 Ear Training · Famous Melody',
+        q: 'Listen closely to this melody! Which famous tune is being played?',
+        qZh: '仔细聆听这段旋律！请问演奏的是哪首著名曲子？',
+        opts, a: opts.indexOf(song.name),
+        explain: `That melody is "${song.name}"!`,
+        play: () => {
+          stopAudio();
+          song.notes.slice(0, 8).forEach((m, i) => {
+            audioTimers.push(setTimeout(() => SFX.playNote(m, 0.34, 'piano'), i * song.tempo));
+          });
+        }
+      };
     }
 
     function loadMP() {
-      stopAudio();
-      answered = false;
-      cur = Math.random() < 0.42 ? makeAudioPuzzle() : QuestionBank.getQuestion('music');
+      stopAudio(); answered = false;
+      cur = Math.random() < 0.28 ? makeAudioPuzzle() : QuestionBank.getQuestion('music');
       mpTopic.textContent = cur.topic;
       mpText.textContent = cur.q;
       mpExplain.classList.add('hidden');
       mpOpts.innerHTML = '';
-
       if (cur.play) {
         mpAudioRow.classList.remove('hidden');
         btnPlayClue.onclick = () => cur.play();
         cur.play();
-      } else {
-        mpAudioRow.classList.add('hidden');
-      }
+      } else mpAudioRow.classList.add('hidden');
 
       cur.opts.forEach((o, i) => {
         const b = document.createElement('button');
@@ -4686,9 +5134,9 @@ function renderMusicView(stage, tab) {
           });
           STATE.subjects.music.puzzlesTotal++;
           if (ok) {
-            SFX.correct(); pScore += 10; STATE.solved++; STATE.subjects.music.puzzlesCorrect++;
-            markPeriodDone('music');
-            addRewards(8, 4);
+            SFX.correct(); pScore += 10; STATE.solved++; STATE.dayStats.solved = (STATE.dayStats.solved || 0) + 1;
+            STATE.subjects.music.puzzlesCorrect++;
+            markPeriodDone('music'); addRewards(8, 4); checkDailyGoal();
           } else { SFX.wrong(); saveState(); renderHUD(); }
           mpScore.textContent = `Score: ${pScore}`;
           mpExplainText.innerHTML = `${ok ? '✅ <strong>Great ear!</strong>' : '❌ <strong>Good try!</strong>'} ${cur.explain}${!ok ? buildChineseWrongBox(cur) : ''}`;
@@ -4697,90 +5145,124 @@ function renderMusicView(stage, tab) {
         mpOpts.appendChild(b);
       });
     }
-
     body.querySelector('#btnMpNext').addEventListener('click', loadMP);
     cleanupActive = stopAudio;
     loadMP();
   }
 
-  // ---------- TAB 4: INTERACTIVE JUKEBOX & PLAYABLE PIANO ----------
+  // ---------- TAB 3: SIMPLE 4-PAD RHYTHM BEAT TAP ----------
   else {
-    let inst = 'piano', songTimers = [];
-
     body.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-primary" data-inst="piano">🎹 Piano</button>
-          <button class="btn btn-sm btn-soft" data-inst="marimba">🪘 Xylophone</button>
-          <button class="btn btn-sm btn-soft" data-inst="synth">🎛️ Chiptune</button>
+      <div class="canvas-wrap">
+        <div class="canvas-hud">
+          <div class="canvas-pill" id="rHudLeft">Score: 0 · 🔥 0</div>
+          <div class="canvas-pill" id="rHudRight">Notes Left: 32</div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <select id="songSel" class="btn btn-soft btn-sm">
-            ${SONGS.map((s, i) => `<option value="${i}">🎶 ${s.name}</option>`).join('')}
-          </select>
-          <button class="btn btn-accent btn-sm" id="btnPlaySong">▶ Play Song</button>
-          <button class="btn btn-soft btn-sm" id="btnStopSong">⏹ Stop</button>
+        <canvas id="rCanvas"></canvas>
+        <div class="canvas-overlay" id="rOverlay">
+          <h3>🎵 Rhythm Beat Tap</h3>
+          <p>Tap the 4 colorful music pads right as the falling notes cross the golden line!</p>
+          <button class="btn btn-purple" id="rStart">Play Concert! 🎵</button>
         </div>
       </div>
-      <div class="piano-wrap"><div class="piano-keys" id="freePiano"></div></div>
-      <p style="font-size:13px; color:var(--muted); margin:10px 0 0;">Play freely with your mouse/touch or keyboard keys <strong>A S D F G H J K</strong> (and <strong>W E T Y U</strong> for sharps)!</p>
+      <div class="rhythm-pads">
+        <button class="rhythm-pad" data-lane="0" style="background:#ef4444;">Do</button>
+        <button class="rhythm-pad" data-lane="1" style="background:#f59e0b;">Mi</button>
+        <button class="rhythm-pad" data-lane="2" style="background:#10b981;">Sol</button>
+        <button class="rhythm-pad" data-lane="3" style="background:#3b82f6;">Do5</button>
+      </div>
     `;
+    const canvas = body.querySelector('#rCanvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = body.querySelector('#rOverlay');
+    const hudL = body.querySelector('#rHudLeft');
+    const hudR = body.querySelector('#rHudRight');
+    const laneColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+    const laneMidis = [60, 64, 67, 72];
 
-    const pianoEl = body.querySelector('#freePiano');
-
-    PIANO_WHITE.forEach(k => {
-      const d = document.createElement('div');
-      d.className = 'white-key'; d.dataset.midi = k.midi;
-      d.innerHTML = `<span>${k.name}</span><span class="kb-hint">${k.kb}</span>`;
-      d.addEventListener('mousedown', () => hitKey(k.midi, d));
-      d.addEventListener('touchstart', e => { e.preventDefault(); hitKey(k.midi, d); });
-      pianoEl.appendChild(d);
-    });
-    PIANO_BLACK.forEach(k => {
-      const d = document.createElement('div');
-      d.className = 'black-key'; d.dataset.midi = k.midi; d.style.left = `${k.left}%`;
-      d.textContent = k.kb;
-      d.addEventListener('mousedown', e => { e.stopPropagation(); hitKey(k.midi, d); });
-      d.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); hitKey(k.midi, d); });
-      pianoEl.appendChild(d);
-    });
-
-    function hitKey(midi, el) {
-      SFX.playNote(midi, 0.42, inst);
-      if (el) { el.classList.add('active'); setTimeout(() => el.classList.remove('active'), 180); }
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    resize(); window.addEventListener('resize', resize);
 
-    body.querySelectorAll('[data-inst]').forEach(b => {
-      b.addEventListener('click', () => {
-        inst = b.dataset.inst;
-        body.querySelectorAll('[data-inst]').forEach(x => {
-          x.className = `btn btn-sm ${x === b ? 'btn-primary' : 'btn-soft'}`;
-        });
-        SFX.playNote(67, 0.25, inst);
-      });
-    });
+    let running = false, score = 0, combo = 0, spawned = 0, totalNotes = 32;
+    let notes = [], popups = [], spawnTimer = 0, lastT = 0, rafId = null;
+    const melodyPattern = [0,1,2,3, 2,1,0,2, 1,2,3,2, 0,0,1,2, 3,2,1,0, 2,3,2,1, 0,2,1,3, 2,1,0,3];
 
-    function stopSong() { songTimers.forEach(clearTimeout); songTimers = []; }
-    body.querySelector('#btnStopSong').addEventListener('click', stopSong);
-    body.querySelector('#btnPlaySong').addEventListener('click', () => {
-      stopSong();
-      const s = SONGS[parseInt(body.querySelector('#songSel').value, 10)];
+    function startRhythm() {
+      SFX.ensure(); running = true; score = 0; combo = 0; spawned = 0;
+      notes = []; popups = []; spawnTimer = 0.25;
+      overlay.classList.add('hidden'); lastT = performance.now();
+    }
+    function endRhythm() {
+      running = false; SFX.fanfare();
+      if (score > STATE.subjects.music.bestRhythm) STATE.subjects.music.bestRhythm = score;
       markPeriodDone('music');
-      s.notes.forEach((m, i) => {
-        songTimers.push(setTimeout(() => {
-          const el = pianoEl.querySelector(`[data-midi="${m}"]`);
-          hitKey(m, el);
-        }, i * s.tempo));
-      });
+      const xp = 18 + Math.floor(score / 8), st = 6 + Math.floor(score / 20);
+      addRewards(xp, st);
+      overlay.innerHTML = `<h3>🎶 Bravo! Score: ${score}</h3><p>Earned <strong>+${xp} XP</strong> & <strong>+${st} ⭐</strong>!</p><button class="btn btn-purple" id="rRestart">Play Encore 🔄</button>`;
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#rRestart').addEventListener('click', startRhythm);
+    }
+    overlay.querySelector('#rStart').addEventListener('click', startRhythm);
+
+    function hitLane(lane) {
+      if (!running) return;
+      const h = canvas.getBoundingClientRect().height || 430;
+      const hitY = h - 62;
+      const pad = body.querySelector(`.rhythm-pad[data-lane="${lane}"]`);
+      if (pad) { pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 110); }
+      let best = null, bestDist = 999;
+      notes.forEach(n => { if (!n.hit && n.lane === lane) { const d = Math.abs(n.y - hitY); if (d < bestDist) { bestDist = d; best = n; } } });
+      if (best && bestDist < 54) {
+        best.hit = true; combo++;
+        score += (bestDist < 24 ? 15 : 10) + Math.min(10, combo);
+        SFX.playNote(laneMidis[lane], 0.28, 'marimba');
+        popups.push({ x: (lane + 0.5) * (canvas.getBoundingClientRect().width / 4), y: hitY - 24, txt: bestDist < 24 ? '✨ PERFECT!' : '👍 GREAT!', c: '#fde047', life: 0.7 });
+      } else { combo = 0; }
+    }
+    body.querySelectorAll('.rhythm-pad').forEach(p => {
+      p.addEventListener('mousedown', () => hitLane(parseInt(p.dataset.lane, 10)));
+      p.addEventListener('touchstart', e => { e.preventDefault(); hitLane(parseInt(p.dataset.lane, 10)); });
     });
 
-    const onKD = e => {
-      const key = e.key.toLowerCase();
-      const found = [...PIANO_WHITE, ...PIANO_BLACK].find(k => k.kb.toLowerCase() === key);
-      if (found) hitKey(found.midi, pianoEl.querySelector(`[data-midi="${found.midi}"]`));
-    };
-    window.addEventListener('keydown', onKD);
-    cleanupActive = () => { stopSong(); window.removeEventListener('keydown', onKD); };
+    function loop(now) {
+      rafId = requestAnimationFrame(loop);
+      const dt = Math.min(0.035, (now - (lastT || now)) / 1000); lastT = now;
+      const w = canvas.getBoundingClientRect().width || 640, h = canvas.getBoundingClientRect().height || 430;
+      const hitY = h - 62, lw = w / 4;
+      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4; i++) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, h); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(i * lw + lw / 2, hitY, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = laneColors[i]; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(w, hitY); ctx.stroke();
+      if (running) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && spawned < totalNotes) { notes.push({ lane: melodyPattern[spawned % melodyPattern.length], y: -20, hit: false }); spawned++; spawnTimer = 0.48; }
+        notes.forEach(n => { n.y += 255 * dt; if (!n.hit && n.y > hitY + 56) { n.hit = true; combo = 0; } });
+        notes = notes.filter(n => !n.hit && n.y < h + 40);
+        hudL.textContent = `🎵 Score: ${score} · 🔥 ${combo}`;
+        hudR.textContent = `Remaining: ${Math.max(0, totalNotes - spawned + notes.length)}`;
+        if (spawned >= totalNotes && notes.length === 0) endRhythm();
+      }
+      notes.forEach(n => {
+        const cx = n.lane * lw + lw / 2;
+        ctx.fillStyle = laneColors[n.lane]; ctx.beginPath(); ctx.arc(cx, n.y, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♪', cx, n.y + 1);
+      });
+      popups.forEach(p => { p.y -= 40 * dt; p.life -= dt; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = '800 16px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.txt, p.x, p.y); });
+      popups = popups.filter(p => p.life > 0); ctx.globalAlpha = 1;
+    }
+    rafId = requestAnimationFrame(loop);
+    cleanupActive = () => { cancelAnimationFrame(rafId); window.removeEventListener('resize', resize); };
   }
 }
 
@@ -5134,7 +5616,7 @@ document.getElementById('btnRideBusHome').addEventListener('click', () => {
   STATE.dailyGoalClaimed = false;
   STATE.dayStats = { solved: 0, pe: 0, npcs: 0, lunchEaten: false };
   lastBellPeriod = -1; dismissedAlertPeriod = -1;
-  CAMPUS_POS.x = 1760; CAMPUS_POS.y = 1280; CAMPUS_POS.inBoat = false;
+  CAMPUS_POS.x = 1760; CAMPUS_POS.y = 1385; CAMPUS_POS.inBoat = false;
   saveState();
   navigate('hub');
   openMorningModal();
@@ -5143,7 +5625,7 @@ document.getElementById('btnRideBusHome').addEventListener('click', () => {
 // ---- MULTI-STUDENT ACCOUNT MANAGER & SAVE CODE BACKUP ----
 function renderAccountsModal() {
   const listEl = document.getElementById('accountsList');
-  listEl.innerHTML = '';
+  listEl.innerHTML = `<div style="font-size:12px; color:var(--primary); font-weight:800; margin-bottom:4px;">Remembered Device: ${CURRENT_DEVICE.label} (Auto-Login Active)</div>`;
   const accts = Object.values(ACCOUNTS_DB.accounts);
   accts.forEach(acc => {
     const isCur = acc.id === STATE.id;
