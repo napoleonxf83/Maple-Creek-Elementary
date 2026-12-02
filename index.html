@@ -860,6 +860,77 @@
   }
   .inst-ex-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 
+
+  /* Pre-Answer Vocabulary Helper Bar at Bottom of Classroom Window */
+  .vocab-hints-bar {
+    margin-top: 12px;
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(167, 243, 208, 0.35);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .vocab-pill {
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    color: #e0f2fe;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+
+  /* Interactive World Map Geography Class */
+  .world-map-box {
+    background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+    border-radius: 16px;
+    padding: 10px;
+    border: 2px solid var(--border);
+    overflow: hidden;
+    position: relative;
+  }
+  .world-map-box svg { width: 100%; height: auto; display: block; max-height: 360px; }
+  .map-region { cursor: pointer; transition: filter 0.15s, transform 0.15s; }
+  .map-region:hover { filter: brightness(1.18); }
+  .geo-info-panel {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+
+  /* Live Proximity Student Chat Modal */
+  .chat-log {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; height: 195px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+  }
+  .chat-msg {
+    max-width: 84%; padding: 8px 12px; border-radius: 14px;
+    font-size: 13px; line-height: 1.45; font-weight: 600;
+  }
+  .chat-msg.me {
+    align-self: flex-end; background: var(--primary); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg.peer {
+    align-self: flex-start; background: var(--paper); color: var(--ink);
+    border: 1px solid var(--border); border-bottom-left-radius: 4px;
+  }
+  .quick-chat-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .quick-chip {
+    background: var(--bg); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+  }
+  .quick-chip:hover { border-color: var(--primary); color: var(--primary); }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -1035,8 +1106,45 @@
         <button class="btn btn-success btn-sm" id="btnImportSave">Restore</button>
       </div>
     </div>
+    <div style="border-top:1px dashed var(--border); padding-top:10px; margin-bottom:12px;">
+      <label style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">🌐 Shared-Campus Multiplayer Sync (Optional Firebase Realtime DB URL)</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="text" id="cloudSyncInput" class="text-input" placeholder="https://your-project.firebaseio.com" style="font-size:12px; padding:8px 10px;">
+        <button class="btn btn-primary btn-sm" id="btnSaveCloudUrl">Connect</button>
+      </div>
+      <div id="cloudSyncStatus" style="font-size:11px; color:var(--muted); margin-top:4px;">Local multi-tab & saved-student presence active. Paste a Firebase Realtime DB URL to sync students across devices worldwide!</div>
+    </div>
     <div style="display:flex; justify-content:flex-end;">
       <button class="btn btn-soft btn-sm" id="btnCloseAccounts">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE PROXIMITY STUDENT CHAT MODAL -->
+<div class="modal-backdrop hidden" id="peerChatModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="npc-header">
+      <div class="npc-big-av" id="peerChatAv" style="background:linear-gradient(135deg,#10b981,#06b6d4);">🎒</div>
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3 id="peerChatName" style="margin:0; font-size:18px;">Classmate</h3>
+          <span class="npc-role-badge" id="peerChatBadge" style="background:rgba(16,185,129,0.16); color:#059669;">🟢 Online Student</span>
+        </div>
+        <div id="peerChatSub" style="font-size:12px; color:var(--muted); margin-top:2px;">Same Campus · Proximity Chat</div>
+      </div>
+    </div>
+    <div class="chat-log" id="peerChatLog"></div>
+    <div class="quick-chat-row" id="peerQuickRow">
+      <button class="quick-chip" data-qmsg="Hi! Which class are you heading to?">👋 Which class next?</button>
+      <button class="quick-chip" data-qmsg="Let's study together and climb the ranking!">📚 Study together!</button>
+      <button class="quick-chip" data-qmsg="Awesome job on the campus leaderboard!">🏆 Great rank!</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" id="peerChatInput" class="text-input" maxlength="120" placeholder="Type a friendly English message..." style="flex:1; padding:9px 12px; font-size:13px;">
+      <button class="btn btn-primary btn-sm" id="btnSendPeerMsg">Send ➤</button>
+    </div>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn btn-soft btn-sm" id="btnClosePeerChat">Back to Campus</button>
     </div>
   </div>
 </div>
@@ -2012,7 +2120,16 @@ const KEYWORD_DICT = {
   'beat': '拍子', 'beats': '拍子', 'tempo': '速度/节奏', 'allegro': '快板', 'adagio': '柔板',
   'forte': '强音', 'crescendo': '渐强', 'woodwind': '木管乐器', 'brass': '铜管乐器',
   'percussion': '打击乐器', 'staff': '五线谱', 'sharp': '升号(♯)', 'flat': '降号(♭)',
-  'octave': '八度', 'composer': '作曲家', 'chord': '和弦', 'melody': '旋律', 'pitch': '音高'
+  'octave': '八度', 'composer': '作曲家', 'chord': '和弦', 'melody': '旋律', 'pitch': '音高',
+  'perimeter': '周长', 'composite': '组合的', 'shaded': '阴影的', 'horizontal': '水平的', 'coordinate': '坐标',
+  'supplementary': '互补的', 'median': '中位数', 'average': '平均数', 'probability': '概率', 'prime': '质数',
+  'ecosystem': '生态系统', 'producer': '生产者', 'inertia': '惯性', 'molecule': '分子', 'hereditary': '遗传的',
+  'eclipse': '日食/月食', 'circulatory': '循环系统的', 'inclined': '倾斜的', 'mixture': '混合物', 'nucleus': '细胞核',
+  'eruption': '喷发', 'chronological': '按时间顺序的', 'inference': '推断', 'ambitious': '有志向的', 'preposition': '介词',
+  'constitution': '宪法', 'amendment': '修正案', 'democracy': '民主', 'latitude': '纬度', 'longitude': '经度',
+  'aqueduct': '引水渠', 'metamorphosis': '变态发育', 'pollination': '授粉', 'erosion': '侵蚀', 'buoyancy': '浮力',
+  'amphibian': '两栖动物', 'gills': '鱼鳃', 'staccato': '断奏', 'legato': '连奏', 'conductor': '指挥家',
+  'trombone': '长号', 'piccolo': '短笛', 'timpani': '定音鼓', 'archipelago': '群岛', 'empathy': '同理心', 'diligent': '勤奋的'
 };
 
 const TOPIC_ZH = {
@@ -2142,6 +2259,22 @@ function buildChineseWrongBox(qObj) {
   </div>`;
 }
 
+function buildPreAnswerVocabHtml(qObj) {
+  let kws = Array.isArray(qObj.kw) && qObj.kw.length ? qObj.kw.slice() : [];
+  const hay = (qObj.q + ' ' + (qObj.opts || []).join(' ')).toLowerCase();
+  for (const [en, cn] of Object.entries(KEYWORD_DICT)) {
+    if (hay.includes(en) && !kws.some(k => k.toLowerCase().startsWith(en + ':')) && kws.length < 6) {
+      kws.push(`${en}: ${cn}`);
+    }
+  }
+  if (!kws.length) {
+    const tZh = TOPIC_ZH[qObj.topic] || '六年级核心知识';
+    kws.push(`${qObj.topic}: ${tZh}`);
+  }
+  return `<span style="font-weight:800; color:#a7f3d0;">📖 Key Words (核心生词提示):</span>` +
+    kws.slice(0, 6).map(k => `<span class="vocab-pill">${k}</span>`).join('');
+}
+
 /* ==========================================================================
    3. STATE & PERSISTENCE (Safe localStorage)
    ========================================================================== */
@@ -2193,6 +2326,7 @@ function makeSchedule(dayIdx) {
     { type: 'class', subject: 'math',    name: 'Math Lab',        icon: '📐', room: 'Main Hall 2F' },
     { type: 'class', subject: 'science', name: 'Science Lab',     icon: '🔬', room: 'Science Wing 2F' },
     { type: 'class', subject: 'english', name: 'English Studio',  icon: '📖', room: 'Main Hall 3F' },
+    { type: 'geo',   subject: 'world',   name: 'World Geography', icon: '🗺️', room: 'Main Hall 4F' },
     { type: 'class', subject: 'world',   name: 'US & World Hist', icon: '🌍', room: 'Main Hall 4F' },
     { type: 'class', subject: 'logic',   name: 'Logic & Riddles', icon: '🧩', room: 'Science Wing 1F' }
   ].sort(() => Math.random() - 0.5);
@@ -2210,7 +2344,7 @@ function makeSchedule(dayIdx) {
   // Prolong Main/Core Subjects (95 in-game mins) & shorten Minor/Non-Core Activities (45-50 in-game mins)
   let cursor = 490; // 08:10 AM
   return full.map((item, idx) => {
-    const isCore = item.type === 'class';
+    const isCore = (item.type === 'class' || item.type === 'geo');
     const durMin = isCore ? 95 : (item.type === 'canteen' ? 45 : 50);
     const startMin = cursor;
     cursor += durMin + 10; // 10-min passing bell between periods
@@ -2252,10 +2386,12 @@ const DEFAULT_STATE = () => ({
 });
 
 let STATE = DEFAULT_STATE();
-const GAME_SCHEMA_VERSION = 3; // Upgrade-safe schema version — preserves ALL existing accounts!
+const GAME_SCHEMA_VERSION = 4; // Upgrade-safe schema — preserves 100% of existing student accounts forever!
 const STORAGE_KEY = 'maple_creek_g6_v1';
 const ACCOUNTS_KEY = 'maple_creek_accounts_v2';
+const ACCOUNTS_BACKUP_KEY = 'maple_creek_accounts_vault_backup';
 const DEVICE_KEY = 'maple_creek_device_v1';
+const CLOUD_URL_KEY = 'maple_creek_cloud_sync_url';
 let ACCOUNTS_DB = { schemaVersion: GAME_SCHEMA_VERSION, activeId: null, accounts: {}, devices: {} };
 
 function getDeviceProfile() {
@@ -2289,26 +2425,34 @@ function hydrateState(parsed) {
   if (!Array.isArray(merged.schedule) || merged.schedule.length !== 6) {
     merged.schedule = makeSchedule(merged.dayIdx || 0);
   }
+  merged.schemaVersion = GAME_SCHEMA_VERSION;
   return merged;
 }
 
 function loadState() {
   try {
-    const rawAcc = localStorage.getItem(ACCOUNTS_KEY);
+    // Load main vault or fallback shadow backup so accounts are NEVER lost across upgrades!
+    const rawAcc = localStorage.getItem(ACCOUNTS_KEY) || localStorage.getItem(ACCOUNTS_BACKUP_KEY);
     if (rawAcc) {
-      ACCOUNTS_DB = JSON.parse(rawAcc);
+      const parsedDb = JSON.parse(rawAcc);
+      ACCOUNTS_DB = Object.assign({ schemaVersion: GAME_SCHEMA_VERSION, activeId: null, accounts: {}, devices: {} }, parsedDb);
+      // Migrate every stored account safely in place
+      Object.keys(ACCOUNTS_DB.accounts || {}).forEach(id => {
+        ACCOUNTS_DB.accounts[id] = hydrateState(ACCOUNTS_DB.accounts[id]);
+      });
       if (ACCOUNTS_DB.activeId && ACCOUNTS_DB.accounts[ACCOUNTS_DB.activeId]) {
-        STATE = hydrateState(ACCOUNTS_DB.accounts[ACCOUNTS_DB.activeId]);
+        STATE = ACCOUNTS_DB.accounts[ACCOUNTS_DB.activeId];
+        syncPersonalDayToGlobalClock();
         applyTheme();
-        return true; // returning player!
+        return true;
       }
     }
-    // Migrate legacy single save if present
     const legacy = localStorage.getItem(STORAGE_KEY);
     if (legacy) {
       STATE = hydrateState(JSON.parse(legacy));
       ACCOUNTS_DB.activeId = STATE.id;
       ACCOUNTS_DB.accounts[STATE.id] = STATE;
+      syncPersonalDayToGlobalClock();
       saveState();
       applyTheme();
       return true;
@@ -2317,6 +2461,7 @@ function loadState() {
   STATE = DEFAULT_STATE();
   ACCOUNTS_DB.activeId = STATE.id;
   ACCOUNTS_DB.accounts[STATE.id] = STATE;
+  syncPersonalDayToGlobalClock();
   saveState();
   applyTheme();
   return false;
@@ -2333,7 +2478,9 @@ function saveState() {
     ACCOUNTS_DB.devices[CURRENT_DEVICE.id] = { label: CURRENT_DEVICE.label, lastAccountId: STATE.id, lastSeen: CURRENT_DEVICE.lastSeen };
     ACCOUNTS_DB.activeId = STATE.id;
     ACCOUNTS_DB.accounts[STATE.id] = STATE;
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(ACCOUNTS_DB));
+    const serialized = JSON.stringify(ACCOUNTS_DB);
+    localStorage.setItem(ACCOUNTS_KEY, serialized);
+    localStorage.setItem(ACCOUNTS_BACKUP_KEY, serialized); // Shadow vault backup!
     localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
   } catch (e) {}
 }
@@ -2359,9 +2506,41 @@ function checkDailyGoal() {
   }
 }
 
-// Fast School Clock: 20 real minutes (1200s) = 8 in-game hours (08:00 AM -> 04:00 PM)
-const GAME_MINS_PER_REAL_SEC = 480 / 1200;
-const PERIOD_BELL_MINS = [495, 555, 620, 720, 795, 865]; // 6 periods incl. 12:00 PM Canteen Lunch
+// =========================================================================
+// UNIFIED GLOBAL REAL-WORLD CAMPUS CLOCK (Synchronized via UTC Date.now()!)
+// Every 20 real-world minutes = 1 identical 08:00 AM -> 04:00 PM school day
+// across ALL iPhones, iPads, 32" Android screens & computers worldwide!
+// =========================================================================
+const SCHOOL_DAY_REAL_MS = 20 * 60 * 1000; // 20 real mins = 1 full global school day
+const CAMPUS_EPOCH_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
+const PERIOD_BELL_MINS = [490, 595, 700, 755, 810, 915];
+
+function getGlobalCampusClock() {
+  const elapsed = Math.max(0, Date.now() - CAMPUS_EPOCH_MS);
+  const globalDayNum = Math.floor(elapsed / SCHOOL_DAY_REAL_MS);
+  const frac = (elapsed % SCHOOL_DAY_REAL_MS) / SCHOOL_DAY_REAL_MS;
+  const gameMinutes = 480 + frac * 480; // 08:00 AM (480) -> 04:00 PM (960)
+  const dayIdx = globalDayNum % 5; // Mon..Fri
+  const week = (Math.floor(globalDayNum / 5) % 52) + 1;
+  return { globalDayNum, week, dayIdx, gameMinutes };
+}
+
+function syncPersonalDayToGlobalClock() {
+  const clk = getGlobalCampusClock();
+  STATE.gameMinutes = clk.gameMinutes;
+  STATE.dayIdx = clk.dayIdx;
+  STATE.week = clk.week;
+  // Each student gets their own unique randomized events/schedule when a new global school day begins!
+  if (STATE.lastGlobalDayNum !== clk.globalDayNum) {
+    STATE.lastGlobalDayNum = clk.globalDayNum;
+    STATE.schedule = makeSchedule(clk.dayIdx);
+    STATE.dailyGoalClaimed = false;
+    STATE.dayStats = { solved: 0, pe: 0, npcs: 0, lunchEaten: false };
+    lastBellPeriod = -1;
+    dismissedAlertPeriod = -1;
+    saveState();
+  }
+}
 
 function formatGameTime(mins) {
   const m = Math.floor(mins) % 1440;
@@ -2375,39 +2554,191 @@ function formatGameTime(mins) {
 let lastBellPeriod = -1;
 let dismissedAlertPeriod = -1;
 setInterval(() => {
-  if (STATE.gameMinutes < 960) {
-    STATE.gameMinutes += GAME_MINS_PER_REAL_SEC * (STATE.clockSpeed || 1) * 0.5;
-    if (STATE.gameMinutes >= 960) {
-      STATE.gameMinutes = 960;
-      SFX.bell();
-      toast('🚌 04:00 PM Dismissal Bell! Walk to the School Bus to conclude today’s study!');
-    }
-    STATE.schedule.forEach((p, idx) => {
-      if (!p || p.done) return;
-      const bm = p.startMin || PERIOD_BELL_MINS[idx] || (490 + idx * 75);
-      const minsUntil = Math.ceil(bm - STATE.gameMinutes);
-      if (minsUntil <= 10 && minsUntil >= -5 && currentView !== 'hub' && dismissedAlertPeriod !== idx) {
-        const alertEl = document.getElementById('nextClassAlert');
-        const alertTxt = document.getElementById('nextClassAlertText');
-        if (alertEl && alertTxt) {
-          alertTxt.textContent = minsUntil > 0
-            ? `Next period (${p.icon} ${p.name}) starts in ${minsUntil} min (${formatGameTime(bm)})!`
-            : `${p.icon} ${p.name} has started (${formatGameTime(bm)})! Head to ${p.room}!`;
-          alertEl.classList.remove('hidden');
-        }
+  const clk = getGlobalCampusClock();
+  const prevDay = STATE.lastGlobalDayNum;
+  STATE.gameMinutes = clk.gameMinutes;
+  STATE.dayIdx = clk.dayIdx;
+  STATE.week = clk.week;
+  if (prevDay !== undefined && prevDay !== clk.globalDayNum) {
+    syncPersonalDayToGlobalClock();
+    SFX.bell();
+    toast(`🌅 New Global School Day (${DAYS[clk.dayIdx]})! Fresh personal itinerary ready!`);
+    if (currentView === 'hub') navigate('hub');
+  }
+  STATE.schedule.forEach((p, idx) => {
+    if (!p || p.done) return;
+    const bm = p.startMin || PERIOD_BELL_MINS[idx] || (490 + idx * 75);
+    const minsUntil = Math.ceil(bm - STATE.gameMinutes);
+    if (minsUntil <= 10 && minsUntil >= -5 && currentView !== 'hub' && dismissedAlertPeriod !== idx) {
+      const alertEl = document.getElementById('nextClassAlert');
+      const alertTxt = document.getElementById('nextClassAlertText');
+      if (alertEl && alertTxt) {
+        alertTxt.textContent = minsUntil > 0
+          ? `Next period (${p.icon} ${p.name}) starts in ${minsUntil} min (${formatGameTime(bm)})!`
+          : `${p.icon} ${p.name} has started (${formatGameTime(bm)})! Head to ${p.room}!`;
+        alertEl.classList.remove('hidden');
       }
-      if (STATE.gameMinutes >= bm && lastBellPeriod < idx) {
-        lastBellPeriod = idx;
-        SFX.bell();
+    }
+    if (STATE.gameMinutes >= bm && lastBellPeriod < idx) {
+      lastBellPeriod = idx;
+      SFX.bell();
+      if (currentView === 'pe' && p.type !== 'pe') {
+        stopActiveLoop();
+        const ov = document.getElementById('peOverlay');
+        if (ov) {
+          ov.innerHTML = `
+            <h3>🔔 School Bell! ${p.icon} ${p.name} is Starting!</h3>
+            <p>PE play stopped automatically so you won't be late for <strong>${p.name}</strong> in <strong>${p.room}</strong>! Follow the golden guide on campus.</p>
+            <button class="btn btn-accent" id="btnPeBellGoCampus">🏃 Go to Campus & Follow Guide →</button>
+          `;
+          ov.classList.remove('hidden');
+          ov.querySelector('#btnPeBellGoCampus').addEventListener('click', () => navigate('hub'));
+        }
+        toast(`🔔 PE stopped! Time for ${p.icon} ${p.name}!`);
+      } else {
         toast(`🔔 ${formatGameTime(bm)} Bell! Time for ${p.icon} ${p.name} — follow the golden guide!`);
       }
-    });
-    const hudDay = document.getElementById('hudDay');
-    if (hudDay) hudDay.textContent = `Wk ${STATE.week} · ${DAYS[STATE.dayIdx % 5]} · ${formatGameTime(STATE.gameMinutes)}`;
-    const liveClk = document.getElementById('liveCampusClock');
-    if (liveClk) liveClk.textContent = `🔔 ${DAYS[STATE.dayIdx % 5]} · ${formatGameTime(STATE.gameMinutes)}`;
-  }
+    }
+  });
+  const hudDay = document.getElementById('hudDay');
+  if (hudDay) hudDay.textContent = `🌍 ${DAYS[clk.dayIdx]} · ${formatGameTime(clk.gameMinutes)}`;
+  const liveClk = document.getElementById('liveCampusClock');
+  if (liveClk) liveClk.textContent = `🌍 Campus Clock · ${DAYS[clk.dayIdx]} ${formatGameTime(clk.gameMinutes)}`;
 }, 500);
+
+// =========================================================================
+// SHARED-CAMPUS MULTIPLAYER ENGINE (Same-Device Tabs + Saved Accounts +
+// Optional Firebase Realtime Database REST Sync Across Devices Worldwide!)
+// =========================================================================
+const CampusSync = (() => {
+  const peers = {}; // id -> { id, name, avatar, x, y, xp, country, accent, isRemote, lastMsg, lastSeen }
+  const chatHistory = {}; // peerId -> [{ fromMe, text, time }]
+  let bc = null;
+  try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel('maple_creek_shared_campus_v1'); } catch (e) {}
+
+  // Global classmate avatars (so the shared campus always has international students to meet & chat with!)
+  const globalPeersSeed = [
+    { id:'peer_emma',  name:'Emma (USA)',   avatar:'🌟', country:'🇺🇸 USA',   accent:'en-US', x:1640, y:1410, tx:1820, ty:1460, xp:520 },
+    { id:'peer_kenji', name:'Kenji (Japan)',avatar:'🚀', country:'🇯🇵 Japan', accent:'en-US', x:1920, y:1160, tx:2080, ty:1260, xp:680 },
+    { id:'peer_sofia', name:'Sofia (UK)',   avatar:'🦉', country:'🇬🇧 UK',    accent:'en-GB', x:1460, y:1290, tx:1590, ty:1380, xp:740 },
+    { id:'peer_arjun', name:'Arjun (India)',avatar:'🤖', country:'🇮🇳 India', accent:'en-IN', x:1790, y:960,  tx:1940, ty:1040, xp:810 }
+  ];
+  globalPeersSeed.forEach(p => { peers[p.id] = { ...p, isSimulated: true, lastSeen: Date.now() }; });
+
+  function getCloudUrl() {
+    try { return (localStorage.getItem(CLOUD_URL_KEY) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
+  }
+  function setCloudUrl(url) {
+    try {
+      const clean = String(url || '').trim().replace(/\/+$/, '');
+      if (clean && !clean.startsWith('https://')) return false;
+      localStorage.setItem(CLOUD_URL_KEY, clean);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function syncSavedLocalAccountsAsPeers() {
+    Object.values(ACCOUNTS_DB.accounts || {}).forEach((acc, i) => {
+      if (!acc || acc.id === STATE.id) return;
+      if (!peers[acc.id]) {
+        peers[acc.id] = {
+          id: acc.id, name: acc.name, avatar: acc.avatar || '🎒',
+          country: '🏫 Same School', accent: 'en-US',
+          x: 1620 + (i % 4) * 90, y: 1120 + Math.floor(i / 4) * 80,
+          tx: 1700 + (i % 4) * 80, ty: 1200,
+          xp: acc.xp || 0, isSavedAccount: true, lastSeen: Date.now()
+        };
+      } else if (peers[acc.id].isSavedAccount) {
+        peers[acc.id].name = acc.name; peers[acc.id].avatar = acc.avatar || '🎒'; peers[acc.id].xp = acc.xp || 0;
+      }
+    });
+  }
+
+  function broadcastPresence() {
+    if (!STATE || !STATE.id) return;
+    const payload = {
+      type: 'pos', id: STATE.id, name: STATE.name, avatar: STATE.avatar,
+      x: Math.round(CAMPUS_POS.x), y: Math.round(CAMPUS_POS.y),
+      xp: STATE.xp, device: CURRENT_DEVICE.label, ts: Date.now()
+    };
+    if (bc) { try { bc.postMessage(payload); } catch (e) {} }
+    const url = getCloudUrl();
+    if (url) {
+      fetch(`${url}/campus_presence/${encodeURIComponent(STATE.id)}.json`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+  }
+
+  function sendChat(peerId, text) {
+    if (!chatHistory[peerId]) chatHistory[peerId] = [];
+    const timeStr = formatGameTime(getGlobalCampusClock().gameMinutes);
+    chatHistory[peerId].push({ fromMe: true, text, time: timeStr });
+    const msgObj = { type: 'chat', fromId: STATE.id, fromName: STATE.name, toId: peerId, text, ts: Date.now() };
+    if (bc) { try { bc.postMessage(msgObj); } catch (e) {} }
+    const url = getCloudUrl();
+    if (url) {
+      fetch(`${url}/campus_chat.json`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msgObj)
+      }).catch(() => {});
+    }
+    // If peer is a saved local account or simulated global classmate, give a friendly, educational English reply!
+    const p = peers[peerId];
+    if (p && (p.isSimulated || p.isSavedAccount)) {
+      const replies = [
+        `Hey ${STATE.name}! I'm heading to Main Hall for Math diagrams next — see you there!`,
+        `Awesome! Let's both aim for the Top 10 on the Grade 6 leaderboard today!`,
+        `Have you visited the Olympic Swimming Pool or talked to the campus animals yet?`,
+        `Great talking with you! Remember to check the Key Words bar before answering tough questions!`,
+        `The World Map Geography class on 4F is super fun — try the Map Pin Challenge!`
+      ];
+      const rep = replies[Math.floor(Math.random() * replies.length)];
+      setTimeout(() => {
+        chatHistory[peerId].push({ fromMe: false, text: rep, time: formatGameTime(getGlobalCampusClock().gameMinutes) });
+        VoiceSpeech.speak(rep, p.accent || 'en-US');
+        if (activePeerChatId === peerId) renderPeerChatLog();
+      }, 600);
+    }
+  }
+
+  if (bc) {
+    bc.onmessage = e => {
+      const d = e.data;
+      if (!d || d.id === STATE.id) return;
+      if (d.type === 'pos') {
+        peers[d.id] = { id: d.id, name: d.name, avatar: d.avatar, x: d.x, y: d.y, xp: d.xp, country: d.device || '🟢 Live Tab', accent: 'en-US', isLiveRemote: true, lastSeen: Date.now() };
+      } else if (d.type === 'chat' && d.toId === STATE.id) {
+        if (!chatHistory[d.fromId]) chatHistory[d.fromId] = [];
+        chatHistory[d.fromId].push({ fromMe: false, text: d.text, time: formatGameTime(getGlobalCampusClock().gameMinutes) });
+        toast(`💬 ${d.fromName}: "${d.text}"`);
+        if (activePeerChatId === d.fromId) renderPeerChatLog();
+      }
+    };
+  }
+
+  // Periodic presence broadcast + optional cloud poll (every 1.6s)
+  setInterval(() => {
+    syncSavedLocalAccountsAsPeers();
+    broadcastPresence();
+    const url = getCloudUrl();
+    if (url) {
+      fetch(`${url}/campus_presence.json`).then(r => r.json()).then(data => {
+        if (!data) return;
+        const now = Date.now();
+        Object.values(data).forEach(d => {
+          if (!d || !d.id || d.id === STATE.id || (now - (d.ts || 0)) > 90000) return;
+          peers[d.id] = { id: d.id, name: d.name, avatar: d.avatar || '🎒', x: d.x || 1760, y: d.y || 1385, xp: d.xp || 0, country: d.device || '🌐 Online', accent: 'en-US', isLiveRemote: true, lastSeen: now };
+        });
+      }).catch(() => {});
+    }
+  }, 1600);
+
+  return {
+    getPeers: () => Object.values(peers).filter(p => p.id !== STATE.id),
+    getChat: id => chatHistory[id] || [],
+    sendChat, getCloudUrl, setCloudUrl
+  };
+})();
 
 function getLevelInfo() {
   const lv = Math.floor(STATE.xp / 100) + 1;
@@ -2551,7 +2882,8 @@ function navigate(view, params = {}) {
   if (view === 'hub') renderHub(stage);
   else if (view === 'class') renderClassView(stage, params.subject || 'math', params.mode || 'duel');
   else if (view === 'pe') renderPEView(stage, params.sport || 'hoops');
-  else if (view === 'music') renderMusicView(stage, params.tab || 'rhythm');
+  else if (view === 'music') renderMusicView(stage, params.tab || 'museum');
+  else if (view === 'geo') renderGeoView(stage, params.tab || 'map');
   else if (view === 'report') renderReportCard(stage);
   else if (view === 'shop') renderShop(stage);
 }
@@ -2561,8 +2893,8 @@ function navigate(view, params = {}) {
       Multi-Floor Buildings, Roundabout, Lake & Boat, Greenhouse, Library,
       Big Playground, Theater, 18 Talkable NPCs & Live Class-Bell Guide!)
    ========================================================================== */
-const WORLD_W = 3800;
-const WORLD_H = 2650;
+const WORLD_W = 4400;
+const WORLD_H = 3000;
 
 const CAMPUS_POS = { x: 1760, y: 1385, inBoat: false, facing: 1 };
 
@@ -2572,7 +2904,8 @@ const BUILDINGS = [
     x: 560, y: 260, w: 500, h: 260, roof: '#b91c1c', wall: '#f1e4d1', accent: '#991b1b',
     doorX: 810, doorY: 520, icon: '🏫',
     rooms: [
-      { floor: '4F', name: 'Room 6D · US History, Civics & World', icon: '🌍', go: 'class', subject: 'world' },
+      { floor: '4F', name: 'Room 6D · World Map Geography Class', icon: '🗺️', go: 'geo', tab: 'map' },
+      { floor: '4F', name: 'Room 6D · US History & World Quiz', icon: '🌍', go: 'class', subject: 'world' },
       { floor: '3F', name: 'Room 6C · English & ELA Studio', icon: '📖', go: 'class', subject: 'english' },
       { floor: '2F', name: 'Room 6A · Math & Logic Lab', icon: '📐', go: 'class', subject: 'math' },
       { floor: '1F', name: 'Grand Auditorium · All-Star Quiz Bowl', icon: '🏆', go: 'class', subject: 'mixed' }
@@ -2660,20 +2993,68 @@ const SCULPTURES = [
     zh: "高音谱号（G 谱号）围绕五线谱第二线卷曲，标示出小提琴、长笛与钢琴的高音 G 位置！" },
   { id: 'sc_globe',  icon: '🧭', name: 'World Explorer Sundial',     x: 2120, y: 1200,
     en: "Ancient sundials told time using the Sun's shadow as Earth rotates 15 degrees every hour!",
-    zh: "古代日晷利用地球每小时自转 15 度时太阳投下的影子来准确报时！" }
+    zh: "古代日晷利用地球每小时自转 15 度时太阳投下的影子来准确报时！" },
+  { id: 'sc_galileo',icon: '🔭', name: 'Galileo Star Telescope Statue', x: 3560, y: 515,
+    en: "In 1609, Galileo Galilei improved the telescope and discovered four giant moons orbiting Jupiter!",
+    zh: "1609 年，伽利略改进了望远镜，发现了绕着木星旋转的四颗大型卫星！" },
+  { id: 'sc_owl',    icon: '🦉', name: 'Wisdom Owl Sculpture',       x: 1180, y: 2420,
+    en: "Curiosity and daily reading strengthen neural pathways in your brain — keep exploring every subject!",
+    zh: "好奇心和每天坚持阅读会不断强化大脑的神经连接——继续探索每一门学科吧！" }
+];
+
+// 12 Friendly Pass-Through Campus Animals (Zero Collision — Teach Biology Knowledge in English!)
+const CAMPUS_ANIMALS = [
+  { id:'an_dog',   av:'🐕', name:'Buddy the Golden Retriever', role:'Campus Dog', accent:'en-US', x:1520, y:1120, tx:1660, ty:1180, spd:58,
+    en:'Woof! Dogs have up to 300 million scent receptors in their noses — about 40 times more than humans!',
+    zh:'汪汪！狗狗鼻子有多达 3 亿个嗅觉感受器，灵敏度大约是人类的 40 倍！' },
+  { id:'an_sheep', av:'🐑', name:'Woolly the Meadow Sheep',    role:'Park Sheep', accent:'en-GB', x:580,  y:2220, tx:740,  ty:2280, spd:36,
+    en:'Baa! Sheep have rectangular pupils that give them wide 300-degree vision to watch the whole meadow!',
+    zh:'咩咩！绵羊的瞳孔是长方形的，拥有近 300 度的超宽视野来观察整片草地！' },
+  { id:'an_bird',  av:'🐦', name:'Pip the Bluebird',           role:'Songbird',   accent:'en-AU', x:1120, y:860,  tx:1380, ty:780,  spd:76,
+    en:'Chirp! Birds have lightweight hollow bones and strong feathers that help them soar gracefully through the sky!',
+    zh:'啾啾！鸟类拥有轻巧的中空骨骼和强健的羽毛，帮助它们在天空中轻盈翱翔！' },
+  { id:'an_fish',  av:'🐟', name:'Sunny the Koi Fish',         role:'Lake Fish',  accent:'en-CA', x:2080, y:2140, tx:2360, ty:2210, spd:42, water:true,
+    en:'Blub! Koi fish breathe dissolved oxygen underwater using feathery gills and can live for over 30 years!',
+    zh:'咕噜！锦鲤通过羽毛状的鱼鳃吸收水中的溶解氧来呼吸，寿命可以超过 30 年！' },
+  { id:'an_cat',   av:'🐈', name:'Mochi the Library Cat',      role:'Campus Cat', accent:'en-GB', x:520,  y:1090, tx:690,  ty:1140, spd:48,
+    en:'Meow! Cats use their sensitive whiskers like tiny rulers to measure whether they can fit through narrow spaces!',
+    zh:'喵呜！猫咪灵敏的胡须就像小尺子，用来测量自己能否穿过狭窄的缝隙！' },
+  { id:'an_rabbit',av:'🐇', name:'Clover the White Rabbit',    role:'Garden Rabbit',accent:'en-IE',x:3320, y:620,  tx:3520, ty:700,  spd:64,
+    en:'Hop! A rabbit’s teeth never stop growing — munching crunchy plants and hay keeps them healthy and trim!',
+    zh:'蹦蹦！兔子的牙齿终生不断生长，多啃食植物和干草可以保持牙齿健康！' },
+  { id:'an_turtle',av:'🐢', name:'Sheldon the Pond Turtle',    role:'Lake Turtle',accent:'en-US', x:1740, y:1940, tx:1820, ty:2020, spd:24,
+    en:'Hello friend! A turtle’s hard shell is actually fused to its ribs and spine — it carries its home everywhere!',
+    zh:'你好朋友！乌龟坚硬的龟壳其实与肋骨和脊椎连在一起，它走到哪儿都背着家！' },
+  { id:'an_duck',  av:'🦆', name:'Quackers the Mallard Duck',  role:'Lake Duck',  accent:'en-CA', x:2340, y:2050, tx:2520, ty:2150, spd:40, water:true,
+    en:'Quack! Ducks stay dry even while swimming because natural waterproof oil coats their outer feathers!',
+    zh:'嘎嘎！鸭子的羽毛表面有一层天然防水油脂，所以游泳时也不会湿透！' },
+  { id:'an_bfly',  av:'🦋', name:'Monarch the Butterfly',      role:'Park Butterfly',accent:'en-US',x:880, y:1840, tx:1060, ty:1960, spd:62,
+    en:'Flutter! Monarch butterflies taste flowers with sensors on their feet and migrate thousands of kilometers every autumn!',
+    zh:'翩翩起舞！帝王蝶用脚上的感应器品尝花蜜，每年秋天还能迁徙数千公里！' },
+  { id:'an_frog',  av:'🐸', name:'Hopper the Tree Frog',       role:'Lake Frog',  accent:'en-AU', x:1650, y:1870, tx:1730, ty:1910, spd:34,
+    en:'Ribbit! Frogs are amphibians that drink water right through their permeable skin instead of using their mouths!',
+    zh:'呱呱！青蛙是两栖动物，它们不是用嘴喝水，而是直接通过皮肤吸收水分！' },
+  { id:'an_sqrl',  av:'🐿️', name:'Acorn the Red Squirrel',     role:'Tree Squirrel',accent:'en-IE',x:1320, y:440, tx:1480, ty:490,  spd:70,
+    en:'Chatter! Squirrels bury hundreds of acorns each autumn — the ones they forget grow into brand-new oak trees!',
+    zh:'吱吱！松鼠每年秋天会埋藏几百颗橡果，忘记挖出来的橡果就会长成新的橡树！' },
+  { id:'an_deer',  av:'🦌', name:'Bambi the Spotted Fawn',     role:'Meadow Deer',accent:'en-ZA', x:3680, y:1420, tx:3920, ty:1580, spd:56,
+    en:'Greetings! Deer are herbivores with keen hearing — they can swivel their ears independently to listen in two directions!',
+    zh:'你好！鹿是草食动物，听觉极其敏锐，两只耳朵可以分别转动去听不同方向的声音！' }
 ];
 
 const LAKE = { cx: 2220, cy: 2150, rx: 640, ry: 310 };
 
 const TREES = [
-  {x:180,y:260,t:'oak'},{x:320,y:420,t:'cherry'},{x:1240,y:310,t:'cherry'},{x:1350,y:420,t:'oak'},
-  {x:2100,y:310,t:'oak'},{x:2220,y:430,t:'cherry'},{x:2940,y:330,t:'cherry'},{x:3560,y:360,t:'oak'},
-  {x:260,y:1920,t:'cherry'},{x:420,y:1860,t:'cherry'},{x:580,y:1840,t:'cherry'},
+  {x:180,y:260,t:'oak'},{x:320,y:420,t:'cherry'},{x:1240,y:310,t:'maple'},{x:1350,y:420,t:'pine'},
+  {x:2100,y:310,t:'pine'},{x:2220,y:430,t:'cherry'},{x:2940,y:330,t:'maple'},{x:3560,y:360,t:'oak'},
+  {x:3880,y:360,t:'pine'},{x:4060,y:520,t:'maple'},{x:4120,y:920,t:'oak'},{x:4040,y:1360,t:'pine'},
+  {x:260,y:1920,t:'cherry'},{x:420,y:1860,t:'cherry'},{x:580,y:1840,t:'maple'},
   {x:340,y:2150,t:'oak'},{x:520,y:2320,t:'cherry'},{x:960,y:2310,t:'cherry'},
-  {x:1080,y:1940,t:'cherry'},{x:1220,y:2180,t:'oak'},{x:1380,y:2360,t:'cherry'},
-  {x:1260,y:1060,t:'oak'},{x:2160,y:980,t:'cherry'},{x:3080,y:1780,t:'oak'},
-  {x:3340,y:1960,t:'cherry'},{x:3520,y:2240,t:'oak'},{x:3560,y:940,t:'oak'},
-  {x:3560,y:1440,t:'cherry'},{x:980,y:1460,t:'cherry'},{x:1440,y:1640,t:'oak'}
+  {x:1080,y:1940,t:'maple'},{x:1220,y:2180,t:'oak'},{x:1380,y:2360,t:'cherry'},
+  {x:1520,y:2520,t:'pine'},{x:1940,y:2620,t:'palm'},{x:2460,y:2580,t:'palm'},{x:2880,y:2480,t:'palm'},
+  {x:1260,y:1060,t:'maple'},{x:2160,y:980,t:'cherry'},{x:3080,y:1780,t:'palm'},
+  {x:3540,y:1960,t:'palm'},{x:3780,y:2240,t:'pine'},{x:3960,y:1920,t:'maple'},
+  {x:3660,y:940,t:'pine'},{x:3680,y:1440,t:'cherry'},{x:980,y:1460,t:'maple'},{x:1440,y:1640,t:'oak'}
 ];
 
 // Rich Dialogue Library for Interactive Campus NPCs (Teachers, Students, Manager, Cleaner, Guard, Librarian, Chef, Nurse)
@@ -2735,6 +3116,21 @@ NPC_DIALOGUES.cleaner.push(
 let activeNpcRef = null;
 let activeNpcIdx = 0;
 
+function openAnimalModal(an) {
+  const accProf = ACCENT_PROFILES[an.accent] || ACCENT_PROFILES['en-US'];
+  document.getElementById('npcModalAv').textContent = an.av;
+  document.getElementById('npcModalName').textContent = an.name;
+  document.getElementById('npcModalRole').textContent = `${an.role} · ${accProf.label} Accent`;
+  document.getElementById('npcModalSub').textContent = 'Friendly Campus Wildlife (Walk Right Through!)';
+  document.getElementById('npcModalCat').textContent = '🐾 Animal Biology Knowledge';
+  document.getElementById('npcModalText').textContent = an.en;
+  document.getElementById('npcModalZh').textContent = an.zh;
+  activeNpcRef = null;
+  VoiceSpeech.speak(an.en, an.accent || 'en-US');
+  document.getElementById('npcModal').classList.remove('hidden');
+  if (!an.met) { an.met = true; addRewards(6, 3); toast(`🐾 Learned about ${an.name} (+6 XP, +3 ⭐)!`); }
+}
+
 function openNpcModal(npc) {
   activeNpcRef = npc;
   const pool = NPC_DIALOGUES[npc.roleType] || NPC_DIALOGUES.student;
@@ -2779,6 +3175,7 @@ function getTargetForPeriod(p) {
   }
   if (p.type === 'recess') return { x: 760, y: 2050, label: 'Blossom Park Gazebo (Recess)', spotId: 'park_gazebo', period: p };
   if (p.type === 'pe') return { x: 2590, y: 535, label: 'PE Action Arena (Plane, Tower Defense & Delta)', buildingId: 'gym', period: p };
+  if (p.type === 'geo') return { x: 810, y: 545, label: 'Main Hall (4F · World Map Geography)', buildingId: 'main_hall', period: p };
   if (p.type === 'canteen') return { x: 1250, y: 1685, label: 'Maple School Canteen (Afternoon Lunch)', buildingId: 'canteen', period: p };
   if (p.type === 'music') return { x: 400, y: 1645, label: 'Maple Grand Theater & Music Hall', buildingId: 'theater', period: p };
   return { x: 215, y: 635, label: 'School Bus 06 (Conclude Day & Go Home!)', spotId: 'school_bus' };
@@ -2807,6 +3204,7 @@ function openBuildingModal(b, activePeriod) {
       if (rm.go === 'class') navigate('class', { subject: rm.subject, mode: rm.mode || 'duel' });
       else if (rm.go === 'pe') navigate('pe', { sport: rm.sport });
       else if (rm.go === 'music') navigate('music', { tab: rm.tab });
+      else if (rm.go === 'geo') navigate('geo', { tab: rm.tab || 'map' });
     });
     list.appendChild(btn);
   });
@@ -2839,12 +3237,7 @@ function renderHub(stage) {
               : `Period ${nextPeriod.id + 1}: ${nextPeriod.icon} ${nextPeriod.name}`
             }
           </div>
-          <div class="guide-sub" id="guideSub">
-            ${allDone
-              ? `Touch & drag anywhere to stroll, talk to NPCs, or row a boat on Mirror Lake.`
-              : `Touch & drag screen to walk/run along the golden guide to ${target.label}.`
-            }
-          </div>
+
         </div>
       </div>
 
@@ -2969,8 +3362,8 @@ function renderHub(stage) {
     {x:580,y:648,w:160,h:28},{x:940,y:648,w:160,h:28},{x:1380,y:648,w:160,h:28},{x:1940,y:648,w:160,h:28},
     {x:1260,y:1192,w:180,h:28},{x:2040,y:1192,w:180,h:28},{x:520,y:1860,w:120,h:28},{x:880,y:2160,w:120,h:28}
   ];
-  const SOLID_BENCHES = [[1570,1190],[1900,1190],[1570,1360],[1900,1360],[620,2100],[860,1980],[1620,1740],[1900,1740]];
-  const SOLID_LAMPS = [[520,540],[1120,540],[1675,780],[1845,780],[1675,1040],[1845,1040],[1120,1226],[2180,1226],[700,1640]];
+  const SOLID_BENCHES = [[1570,1190],[1900,1190],[1570,1360],[1900,1360],[620,2100],[860,1980],[1620,1740],[1900,1740],[1120,660],[2280,660],[3420,1260],[3640,1720],[1320,2500],[2860,2620]];
+  const SOLID_LAMPS = [[520,540],[1120,540],[2120,540],[2980,540],[3520,540],[1675,780],[1845,780],[1675,1040],[1845,1040],[1120,1226],[2180,1226],[700,1640],[1180,2560],[2820,2560],[3540,1520]];
 
   function collidesBuilding(x, y) {
     const pad = 14;
@@ -3015,6 +3408,10 @@ function renderHub(stage) {
     if (nearAction.type === 'building') {
       if (nearAction.building.isCanteen) openCanteenModal();
       else openBuildingModal(nearAction.building, nextPeriod);
+    } else if (nearAction.type === 'peer') {
+      openPeerChatModal(nearAction.peer);
+    } else if (nearAction.type === 'animal') {
+      openAnimalModal(nearAction.animal);
     } else if (nearAction.type === 'sculpture') {
       const sc = nearAction.sculpture;
       document.getElementById('npcModalAv').textContent = sc.icon;
@@ -3090,11 +3487,11 @@ function renderHub(stage) {
       const wy = tapY / getZoom() + cam.y;
       // Check if user tapped directly on an NPC to talk!
       const tappedNpc = npcs.find(n => Math.hypot(wx - n.x, wy - n.y) < 38);
-      if (tappedNpc) {
-        SFX.click();
-        openNpcModal(tappedNpc);
-        return;
-      }
+      if (tappedNpc) { SFX.click(); openNpcModal(tappedNpc); return; }
+      const tappedPeer = CampusSync.getPeers().find(p => Math.hypot(wx - p.x, wy - p.y) < 38);
+      if (tappedPeer) { SFX.click(); openPeerChatModal(tappedPeer); return; }
+      const tappedAn = CAMPUS_ANIMALS.find(a => Math.hypot(wx - a.x, wy - a.y) < 36);
+      if (tappedAn) { SFX.click(); openAnimalModal(tappedAn); return; }
       clickTarget = { x: Math.max(40, Math.min(WORLD_W - 40, wx)), y: Math.max(40, Math.min(WORLD_H - 40, wy)) };
     }
   };
@@ -3182,12 +3579,26 @@ function renderHub(stage) {
 
   function drawTree(t) {
     ctx.fillStyle = 'rgba(15,23,42,0.14)';
-    ctx.beginPath(); ctx.ellipse(t.x + 6, t.y + 20, 26, 12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#78350f'; ctx.fillRect(t.x - 6, t.y - 4, 12, 24);
-    ctx.fillStyle = t.t === 'cherry' ? '#f472b6' : '#15803d';
-    ctx.beginPath(); ctx.arc(t.x, t.y - 16, 26, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = t.t === 'cherry' ? '#fbcfe8' : '#22c55e';
-    ctx.beginPath(); ctx.arc(t.x - 8, t.y - 22, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(t.x + 6, t.y + 20, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.fillRect(t.x - 5, t.y - 6, 10, 26);
+    if (t.t === 'pine') {
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath(); ctx.moveTo(t.x, t.y - 48); ctx.lineTo(t.x - 24, t.y - 6); ctx.lineTo(t.x + 24, t.y - 6); ctx.fill();
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.moveTo(t.x, t.y - 58); ctx.lineTo(t.x - 18, t.y - 24); ctx.lineTo(t.x + 18, t.y - 24); ctx.fill();
+    } else if (t.t === 'palm') {
+      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 5;
+      [-24,-12,12,24].forEach(dx => { ctx.beginPath(); ctx.moveTo(t.x, t.y - 10); ctx.quadraticCurveTo(t.x + dx, t.y - 34, t.x + dx * 1.4, t.y - 12); ctx.stroke(); });
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(t.x - 4, t.y - 8, 4, 0, Math.PI * 2); ctx.arc(t.x + 4, t.y - 8, 4, 0, Math.PI * 2); ctx.fill();
+    } else if (t.t === 'maple') {
+      ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(t.x, t.y - 18, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(t.x - 8, t.y - 24, 16, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = t.t === 'cherry' ? '#f472b6' : '#15803d';
+      ctx.beginPath(); ctx.arc(t.x, t.y - 16, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = t.t === 'cherry' ? '#fbcfe8' : '#22c55e';
+      ctx.beginPath(); ctx.arc(t.x - 8, t.y - 22, 16, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function loop(now) {
@@ -3289,6 +3700,22 @@ function renderHub(stage) {
         for (const sc of SCULPTURES) {
           if (Math.hypot(CAMPUS_POS.x - sc.x, CAMPUS_POS.y - sc.y) < 62) {
             nearAction = { type: 'sculpture', sculpture: sc, label: `${sc.icon} Inspect ${sc.name}` };
+            break;
+          }
+        }
+      }
+      if (!nearAction) {
+        for (const p of CampusSync.getPeers()) {
+          if (Math.hypot(CAMPUS_POS.x - p.x, CAMPUS_POS.y - p.y) < 72) {
+            nearAction = { type: 'peer', peer: p, label: `💬 Chat with ${p.name} (Online Student)` };
+            break;
+          }
+        }
+      }
+      if (!nearAction) {
+        for (const a of CAMPUS_ANIMALS) {
+          if (Math.hypot(CAMPUS_POS.x - a.x, CAMPUS_POS.y - a.y) < 58) {
+            nearAction = { type: 'animal', animal: a, label: `${a.av} Learn about ${a.name}` };
             break;
           }
         }
@@ -3431,6 +3858,22 @@ function renderHub(stage) {
     ctx.fillRect(360, 1236, 1980, 92);
     ctx.fillRect(720, 1280, 84, 720);
     ctx.fillRect(2288, 1498, 680, 60);
+    // East & South Scenic Campus Ring Boulevards (Expanded 4400x3000!)
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(3472, 542, 92, 2060);
+    ctx.fillRect(712, 2532, 2852, 92);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(3480, 550, 76, 2044);
+    ctx.fillRect(720, 2540, 2836, 76);
+
+    // Second Campus Adventure & Skate Playground (Far East Lawn!)
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.roundRect(3650, 920, 440, 340, 28); ctx.fill();
+    ctx.strokeStyle = '#eab308'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#854d0e'; ctx.font = '800 14px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🛝 ADVENTURE & FITNESS PLAYGROUND', 3870, 960);
+    ctx.font = '26px sans-serif';
+    ctx.fillText('🛝   🤸   🛹   🧗', 3870, 1085);
 
     // Center dashed boulevard lines
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.setLineDash([18, 16]);
@@ -3586,6 +4029,53 @@ function renderHub(stage) {
     dust = dust.filter(p => p.life > 0);
     ctx.globalAlpha = 1;
 
+    // Move & Draw Shared-Campus Online Student Players (Same Campus, Proximity Chat!)
+    CampusSync.getPeers().forEach(p => {
+      if (!p.isLiveRemote && p.tx !== undefined) {
+        const pdx = p.tx - p.x, pdy = p.ty - p.y, pd = Math.hypot(pdx, pdy);
+        if (pd < 6) {
+          p.tx = Math.max(240, Math.min(WORLD_W - 240, p.x + (Math.random() - 0.5) * 320));
+          p.ty = Math.max(580, Math.min(WORLD_H - 240, p.y + (Math.random() - 0.5) * 240));
+          if (collidesBuilding(p.tx, p.ty) || isInLake(p.tx, p.ty, 25)) { p.tx = p.x; p.ty = p.y; }
+        } else {
+          p.x += (pdx / pd) * 58 * dt; p.y += (pdy / pd) * 58 * dt;
+        }
+      }
+      // Glowing teal online-student halo!
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ecfdf5'; ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(p.avatar || '🎒', p.x, p.y + 1);
+      // Nameplate with green online dot
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.9)';
+      ctx.beginPath(); ctx.roundRect(p.x - 56, p.y - 40, 112, 18, 7); ctx.fill();
+      ctx.fillStyle = '#6ee7b7'; ctx.font = '800 10px Inter, sans-serif';
+      ctx.fillText(`🟢 ${p.name}`, p.x, p.y - 31);
+    });
+
+    // Move & Draw 12 Friendly Pass-Through Animals!
+    CAMPUS_ANIMALS.forEach(a => {
+      const adx = a.tx - a.x, ady = a.ty - a.y, ad = Math.hypot(adx, ady);
+      if (ad < 6) {
+        a.tx = Math.max(160, Math.min(WORLD_W - 160, a.x + (Math.random() - 0.5) * 280));
+        a.ty = Math.max(360, Math.min(WORLD_H - 160, a.y + (Math.random() - 0.5) * 220));
+        if (a.water && !isInLake(a.tx, a.ty, -40)) { a.tx = LAKE.cx + (Math.random()-0.5)*420; a.ty = LAKE.cy + (Math.random()-0.5)*160; }
+      } else {
+        a.x += (adx / ad) * a.spd * dt;
+        a.y += (ady / ad) * a.spd * dt;
+      }
+      const hop = Math.abs(Math.sin(worldTime * 5 + a.x)) * 4;
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a.av, a.x, a.y - hop);
+      if (Math.hypot(CAMPUS_POS.x - a.x, CAMPUS_POS.y - a.y) < 115) {
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.86)';
+        ctx.beginPath(); ctx.roundRect(a.x - 56, a.y - 34, 112, 18, 8); ctx.fill();
+        ctx.fillStyle = '#a7f3d0'; ctx.font = '800 10px Inter, sans-serif';
+        ctx.fillText(`🐾 ${a.role}`, a.x, a.y - 25);
+      }
+    });
+
     // Draw 18 Talkable NPCs with Role Badges!
     npcs.forEach(n => {
       ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 15, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -3692,6 +4182,7 @@ function launchPeriod(p) {
   if (p.type === 'class') navigate('class', { subject: p.subject, mode: 'duel' });
   else if (p.type === 'recess') navigate('class', { subject: 'logic', mode: 'duel' });
   else if (p.type === 'pe') navigate('pe', { sport: 'plane' });
+  else if (p.type === 'geo') navigate('geo', { tab: 'map' });
   else if (p.type === 'canteen') openCanteenModal();
   else if (p.type === 'music') navigate('music', { tab: 'museum' });
 }
@@ -3788,6 +4279,7 @@ function renderClassView(stage, subject, mode) {
           <div style="font-size:12px; color:#a7f3d0; font-weight:700;">Tip: Press keys 1–4 to answer, Space for next!</div>
         </div>
 
+        <div class="vocab-hints-bar" id="vocabHintsBar"></div>
         <div class="explain-box hidden" id="explainBox">
           <div id="explainText"></div>
           <button class="btn btn-accent btn-sm" id="btnNextQ">Next Question →</button>
@@ -3889,6 +4381,8 @@ function renderClassView(stage, subject, mode) {
     curQ = QuestionBank.getQuestion(subject);
     qTopic.textContent = `📌 ${curQ.topic}`;
     qText.textContent = curQ.q;
+    const vb = stage.querySelector('#vocabHintsBar');
+    if (vb) vb.innerHTML = buildPreAnswerVocabHtml(curQ);
     VoiceSpeech.speak(curQ.q, 'en-US');
     if (curQ.svg) { qDiagram.innerHTML = curQ.svg; qDiagram.classList.remove('hidden'); }
     else { qDiagram.innerHTML = ''; qDiagram.classList.add('hidden'); }
@@ -4302,18 +4796,26 @@ function renderPEView(stage, sport) {
         }
 
         // Spawn Enemies or Boss!
-        if (!boss && score >= wave * 180) {
-          boss = { x: w * 0.5, y: 74, vx: 110 + wave * 20, hp: 28 + wave * 16, maxHp: 28 + wave * 16, fireT: 0.9 };
-          toast(`🚨 Warning! Wave ${wave} Boss Cruiser incoming!`);
+        if (!boss && score >= wave * 150) {
+          const bNames = ['Commander Stormwing','Admiral Ironclaw','Captain Thunderhawk','General Supernova'];
+          const bLines = ['Prepare for turbulence!','Dodge my plasma volley!','You cannot outfly me!','Maximum thrusters engaged!'];
+          const bName = bNames[(wave - 1) % bNames.length];
+          const bLine = bLines[(wave - 1) % bLines.length];
+          boss = { name: bName, line: bLine, x: w * 0.5, y: 76, vx: 135 + wave * 28, hp: 38 + wave * 24, maxHp: 38 + wave * 24, fireT: Math.max(0.38, 0.78 - wave * 0.08) };
+          VoiceSpeech.speak(`${bName}: ${bLine}`, 'en-GB');
+          toast(`🚨 BOSS: ${bName} — "${bLine}"`);
         } else if (!boss) {
           spawnT -= dt;
           if (spawnT <= 0) {
-            spawnT = Math.max(0.28, 0.72 - wave * 0.08);
-            const isHeavy = Math.random() < 0.28;
+            spawnT = Math.max(0.2, 0.62 - wave * 0.09);
+            const isHeavy = Math.random() < Math.min(0.55, 0.25 + wave * 0.08);
+            const eLines = ['Watch out!','Incoming!','Too slow!','Target locked!','Fast flank!'];
             enemies.push({
               x: 34 + Math.random() * (w - 68), y: -24,
-              vx: (Math.random() - 0.5) * 90, vy: isHeavy ? 95 : 155 + wave * 14,
-              hp: isHeavy ? 3 : 1, r: isHeavy ? 22 : 15, heavy: isHeavy, fireT: 0.8 + Math.random()
+              vx: (Math.random() - 0.5) * (110 + wave * 25), vy: (isHeavy ? 105 : 168) + wave * 22,
+              hp: isHeavy ? (3 + wave) : (wave >= 3 ? 2 : 1), r: isHeavy ? 22 : 15, heavy: isHeavy,
+              line: Math.random() < 0.3 ? eLines[Math.floor(Math.random()*eLines.length)] : '',
+              fireT: Math.max(0.5, 1.15 - wave * 0.12)
             });
           }
         }
@@ -4417,14 +4919,17 @@ function renderPEView(stage, sport) {
         ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.heavy ? '#dc2626' : '#f97316');
         ctx.beginPath(); ctx.moveTo(e.x, e.y + e.r); ctx.lineTo(e.x - e.r, e.y - e.r * 0.8); ctx.lineTo(e.x + e.r, e.y - e.r * 0.8); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(e.x, e.y - 2, 4, 0, Math.PI * 2); ctx.fill();
+        if (e.line) { ctx.fillStyle = '#fef08a'; ctx.font = '800 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(e.line, e.x, e.y - e.r - 6); }
       });
 
       if (boss) {
-        ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.roundRect(boss.x - 50, boss.y - 24, 100, 48, 12); ctx.fill();
+        ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.roundRect(boss.x - 62, boss.y - 24, 124, 48, 12); ctx.fill();
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👾 BOSS', boss.x, boss.y + 4);
-        ctx.fillStyle = '#334155'; ctx.fillRect(boss.x - 45, boss.y - 36, 90, 7);
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(boss.x - 45, boss.y - 36, 90 * (boss.hp / boss.maxHp), 7);
+        ctx.fillStyle = '#fff'; ctx.font = '800 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👾 ' + boss.name, boss.x, boss.y + 4);
+        ctx.fillStyle = '#334155'; ctx.fillRect(boss.x - 55, boss.y - 36, 110, 7);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(boss.x - 55, boss.y - 36, 110 * (boss.hp / boss.maxHp), 7);
+        ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(boss.x - 86, boss.y + 28, 172, 20, 8); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.font = '700 11px Inter, sans-serif'; ctx.fillText(`"${boss.line}"`, boss.x, boss.y + 41);
       }
 
       powerups.forEach(p => {
@@ -4488,7 +4993,18 @@ function renderPEView(stage, sport) {
     }
 
     function startWave(wn) {
-      wave = wn; spawnLeft = 6 + wn * 3; spawnT = 0.5;
+      wave = wn; spawnLeft = 7 + wn * 4; spawnT = 0.4;
+      const tdTaunts = [
+        'Scout Squad: March toward the gate!',
+        'Frost Alert: Swift stealth drones approaching!',
+        'Boss Golem Crusher: My titanium armor resists lasers!',
+        'Armored Division: Bring out the splash cannons!',
+        'Boss Cyber Sentinel: Upgrade your towers or fall!',
+        'Turbo Wave: Hold the river bridge!',
+        'Boss Mega Dreadnought: Nothing stops our advance!',
+        'FINAL BOSS Shadow Titan: Ultimate strategy test!'
+      ];
+      toast(`🏰 Wave ${wn}/8 — ${tdTaunts[(wn - 1) % tdTaunts.length]}`);
     }
 
     function startTD() {
@@ -4585,7 +5101,7 @@ function renderPEView(stage, sport) {
             const bossDrone = (spawnLeft === 0 && wave >= 3);
             const isFast = !bossDrone && wave >= 2 && Math.random() < 0.3;
             const isArmored = !bossDrone && !isFast && wave >= 2 && Math.random() < 0.35;
-            const hpVal = bossDrone ? 130 + wave * 45 : isArmored ? 48 + wave * 22 : isFast ? 18 + wave * 8 : 26 + wave * 14;
+            const hpVal = bossDrone ? 170 + wave * 65 : isArmored ? 65 + wave * 28 : isFast ? 24 + wave * 12 : 34 + wave * 18;
             enemies.push({
               x: path[0].x, y: path[0].y, seg: 0,
               hp: hpVal, maxHp: hpVal,
@@ -4594,7 +5110,7 @@ function renderPEView(stage, sport) {
             });
           }
         } else if (enemies.length === 0) {
-          if (wave >= 5) endTD(true);
+          if (wave >= 8) endTD(true);
           else { gold += 35; SFX.correct(); toast(`✨ Wave ${wave} cleared! +$35 bonus!`); startWave(wave + 1); }
         }
 
@@ -4634,7 +5150,7 @@ function renderPEView(stage, sport) {
           if (!en.dead && en.hp <= 0) { en.dead = true; gold += en.boss ? 45 : 14; score += en.boss ? 80 : 20; SFX.swish(); }
         });
         enemies = enemies.filter(en => !en.dead);
-        hudLeft.textContent = `🏰 Wave ${wave}/5 · 💰 $${gold} · Score ${score}`;
+        hudLeft.textContent = `🏰 Wave ${wave}/8 · 💰 $${gold} · Score ${score}`;
         hudRight.textContent = `❤️ ${lives}`;
       }
 
@@ -5429,6 +5945,7 @@ function renderMusicView(stage, tab) {
           <button class="btn btn-accent btn-sm" id="btnPlayClue">🔊 Listen to Melody Clue</button>
         </div>
         <div class="options-grid" id="mpOpts"></div>
+        <div class="vocab-hints-bar" id="mpVocabBar"></div>
         <div class="explain-box hidden" id="mpExplain">
           <div id="mpExplainText"></div>
           <button class="btn btn-accent btn-sm" id="btnMpNext">Next Question →</button>
@@ -5471,6 +5988,7 @@ function renderMusicView(stage, tab) {
       cur = Math.random() < 0.25 ? makeAudioPuzzle() : QuestionBank.getQuestion('music');
       mpTopic.textContent = cur.topic;
       mpText.textContent = cur.q;
+      const mvb = body.querySelector('#mpVocabBar'); if (mvb) mvb.innerHTML = buildPreAnswerVocabHtml(cur);
       mpExplain.classList.add('hidden');
       mpOpts.innerHTML = '';
       if (cur.play) {
@@ -5512,6 +6030,134 @@ function renderMusicView(stage, tab) {
     cleanupActive = stopAudio;
     loadMP();
   }
+}
+
+/* ==========================================================================
+   8B. INTERACTIVE WORLD MAP GEOGRAPHY CLASS (EXPLORE & MAP PIN CHALLENGES!)
+   ========================================================================== */
+const WORLD_MAP_SPOTS = [
+  { id:'na', type:'continent', name:'North America', zh:'北美洲',
+    fact:'Home to the United States, Canada, and Mexico — featuring the Rocky Mountains, Grand Canyon, and Great Lakes!',
+    quiz:'Which continent is home to the Grand Canyon, Rocky Mountains, and the United States?' },
+  { id:'sa', type:'continent', name:'South America', zh:'南美洲',
+    fact:'Home to the Amazon Rainforest (the largest rainforest on Earth), the Andes Mountains, and ancient Machu Picchu in Peru!',
+    quiz:'Tap the continent where the Amazon Rainforest and the Andes Mountains are located!' },
+  { id:'eu', type:'continent', name:'Europe', zh:'欧洲',
+    fact:'Contains France (Paris), Italy (Rome), the UK (London), and Greece — where the ancient Olympic Games began!',
+    quiz:'Tap the continent where ancient Greece (the birthplace of the Olympics) and Paris are located!' },
+  { id:'af', type:'continent', name:'Africa', zh:'非洲',
+    fact:'Home to the Sahara (the world’s largest hot desert), the Nile River, and Egypt’s Great Pyramids of Giza!',
+    quiz:'Tap the continent home to the Sahara Desert, the Nile River, and the Great Pyramids!' },
+  { id:'as', type:'continent', name:'Asia', zh:'亚洲',
+    fact:'Earth’s largest and most populous continent — home to Mount Everest (highest peak), the Great Wall of China, Japan, India, and Singapore!',
+    quiz:'Tap Earth’s largest continent, home to Mount Everest, Tokyo, and the Great Wall!' },
+  { id:'au', type:'continent', name:'Australia / Oceania', zh:'大洋洲/澳大利亚',
+    fact:'Both a country and a continent! Famous for the Great Barrier Reef, kangaroos, and its capital city Canberra.',
+    quiz:'Tap the island continent famous for the Great Barrier Reef and kangaroos!' },
+  { id:'an', type:'continent', name:'Antarctica', zh:'南极洲',
+    fact:'The coldest, windiest, and iciest continent at the South Pole — home to penguins and international science research stations!',
+    quiz:'Tap the icy continent at the South Pole where penguins live!' },
+  { id:'pac', type:'ocean', name:'Pacific Ocean', zh:'太平洋',
+    fact:'The largest and deepest ocean on Earth, covering about one-third of our entire planet’s surface!',
+    quiz:'Tap the LARGEST ocean on Earth (covering one-third of the planet)!' },
+  { id:'atl', type:'ocean', name:'Atlantic Ocean', zh:'大西洋',
+    fact:'Earth’s second-largest ocean, separating the Americas from Europe and Africa.',
+    quiz:'Tap the ocean that lies between the Americas and Europe/Africa!' },
+  { id:'ind', type:'ocean', name:'Indian Ocean', zh:'印度洋',
+    fact:'The warmest major ocean on Earth, bordered by Asia, Africa, and Australia!',
+    quiz:'Tap the warm ocean located south of Asia between Africa and Australia!' }
+];
+
+function renderGeoView(stage, tab) {
+  let challengeTarget = null, score = 0, explored = new Set();
+
+  stage.innerHTML = `
+    <div class="card">
+      <div class="class-header">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" id="btnBackHub">← Campus</button>
+          <h2 style="margin:0; font-size:20px;">🗺️ World Map Geography Class (Room 6D)</h2>
+        </div>
+        <div class="mode-tabs">
+          <button class="btn btn-sm ${tab==='map'?'btn-primary':'btn-soft'}" id="geoModeExplore">🌍 Explore World Map</button>
+          <button class="btn btn-sm ${tab==='find'?'btn-accent':'btn-soft'}" id="geoModeFind">📍 Map Pin Challenge</button>
+          <button class="btn btn-sm btn-soft" id="geoToQuiz">📝 World & US Quiz →</button>
+        </div>
+      </div>
+
+      <div id="geoPromptBar" class="vocab-hints-bar" style="margin:0 0 10px; background:var(--bg); border-color:var(--primary); color:var(--ink); font-size:14px; font-weight:800;">
+        🌍 Tap any continent or ocean on the World Map to hear and learn Geography facts!
+      </div>
+
+      <div class="world-map-box">
+        <svg viewBox="0 0 860 365" id="worldMapSvg">
+          <line x1="0" y1="182" x2="860" y2="182" stroke="rgba(253,224,71,0.55)" stroke-width="2" stroke-dasharray="8,6"/>
+          <text x="14" y="176" fill="#fde047" font-size="11" font-weight="800">EQUATOR (0° 赤道)</text>
+          <g class="map-region" data-geo="pac"><rect x="16" y="185" width="118" height="32" rx="16" fill="rgba(2,132,199,0.75)" stroke="#bae6fd" stroke-width="2"/><text x="75" y="205" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">🌊 Pacific Ocean</text></g>
+          <g class="map-region" data-geo="atl"><rect x="288" y="150" width="118" height="32" rx="16" fill="rgba(2,132,199,0.75)" stroke="#bae6fd" stroke-width="2"/><text x="347" y="170" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">🌊 Atlantic Ocean</text></g>
+          <g class="map-region" data-geo="ind"><rect x="530" y="218" width="118" height="32" rx="16" fill="rgba(2,132,199,0.75)" stroke="#bae6fd" stroke-width="2"/><text x="589" y="238" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">🌊 Indian Ocean</text></g>
+          <g class="map-region" data-geo="na"><path d="M78,52 L245,38 L272,88 L226,145 L186,168 L152,144 L105,120 Z" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><text x="172" y="102" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">North America</text></g>
+          <g class="map-region" data-geo="sa"><path d="M214,176 L278,186 L316,232 L274,306 L236,288 L216,225 Z" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><text x="260" y="238" fill="#fff" font-size="13" font-weight="900" text-anchor="middle">South America</text></g>
+          <g class="map-region" data-geo="eu"><path d="M398,54 L516,48 L528,116 L460,126 L406,114 Z" fill="#eab308" stroke="#fff" stroke-width="2.5"/><text x="462" y="92" fill="#1e293b" font-size="14" font-weight="900" text-anchor="middle">Europe</text></g>
+          <g class="map-region" data-geo="af"><path d="M402,136 L508,136 L544,198 L494,284 L444,274 L404,200 Z" fill="#f97316" stroke="#fff" stroke-width="2.5"/><text x="468" y="202" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">Africa</text></g>
+          <g class="map-region" data-geo="as"><path d="M528,46 L768,54 L792,138 L718,184 L622,180 L534,142 Z" fill="#ef4444" stroke="#fff" stroke-width="2.5"/><text x="652" y="114" fill="#fff" font-size="16" font-weight="900" text-anchor="middle">Asia</text></g>
+          <g class="map-region" data-geo="au"><path d="M664,218 L774,216 L792,276 L724,296 L666,272 Z" fill="#a855f7" stroke="#fff" stroke-width="2.5"/><text x="726" y="256" fill="#fff" font-size="13" font-weight="900" text-anchor="middle">Australia</text></g>
+          <g class="map-region" data-geo="an"><path d="M210,326 L670,326 L695,356 L185,356 Z" fill="#e2e8f0" stroke="#fff" stroke-width="2"/><text x="440" y="346" fill="#1e293b" font-size="13" font-weight="900" text-anchor="middle">❄️ Antarctica (South Pole)</text></g>
+        </svg>
+      </div>
+
+      <div class="geo-info-panel" id="geoInfoPanel">
+        <strong>🌎 Welcome to World Map Geography!</strong> Tap any colored continent or ocean badge above to learn its landmarks, climate, and Chinese translation — or switch to <strong>📍 Map Pin Challenge</strong> to earn XP!
+      </div>
+    </div>
+  `;
+
+  const promptBar = stage.querySelector('#geoPromptBar');
+  const infoPanel = stage.querySelector('#geoInfoPanel');
+
+  stage.querySelector('#btnBackHub').addEventListener('click', () => { VoiceSpeech.stop(); navigate('hub'); });
+  stage.querySelector('#geoToQuiz').addEventListener('click', () => { VoiceSpeech.stop(); navigate('class', { subject: 'world', mode: 'duel' }); });
+  stage.querySelector('#geoModeExplore').addEventListener('click', () => { VoiceSpeech.stop(); navigate('geo', { tab: 'map' }); });
+  stage.querySelector('#geoModeFind').addEventListener('click', () => { VoiceSpeech.stop(); navigate('geo', { tab: 'find' }); });
+
+  function nextFindChallenge() {
+    challengeTarget = WORLD_MAP_SPOTS[Math.floor(Math.random() * WORLD_MAP_SPOTS.length)];
+    promptBar.innerHTML = `📍 <strong>Challenge (Score ${score}):</strong> ${challengeTarget.quiz} <button class="btn btn-sm btn-soft" id="btnReadGeo" style="min-height:28px; padding:2px 8px; font-size:11px; margin-left:8px;">🔊 Read</button>`;
+    promptBar.querySelector('#btnReadGeo').addEventListener('click', () => VoiceSpeech.speak(challengeTarget.quiz, 'en-US'));
+    VoiceSpeech.speak(challengeTarget.quiz, 'en-US');
+  }
+
+  if (tab === 'find') nextFindChallenge();
+
+  stage.querySelectorAll('[data-geo]').forEach(el => {
+    el.addEventListener('click', () => {
+      const spot = WORLD_MAP_SPOTS.find(s => s.id === el.dataset.geo);
+      if (!spot) return;
+      if (tab === 'find' && challengeTarget) {
+        if (spot.id === challengeTarget.id) {
+          SFX.correct(); score += 10; STATE.solved++; STATE.dayStats.solved = (STATE.dayStats.solved || 0) + 1;
+          STATE.subjects.world.correct++; STATE.subjects.world.total++;
+          markPeriodDone('geo'); addRewards(10, 5); checkDailyGoal();
+          infoPanel.innerHTML = `✅ <strong>Correct! ${spot.name} (${spot.zh})!</strong> ${spot.fact}`;
+          setTimeout(nextFindChallenge, 1100);
+        } else {
+          SFX.wrong(); STATE.subjects.world.total++; saveState(); renderHUD();
+          infoPanel.innerHTML = `❌ You tapped <strong>${spot.name} (${spot.zh})</strong>! Try again — look for: <em>${challengeTarget.quiz}</em> (答案提示：${challengeTarget.zh})`;
+        }
+      } else {
+        SFX.click();
+        VoiceSpeech.speak(`${spot.name}. ${spot.fact}`, 'en-US');
+        infoPanel.innerHTML = `<strong>🌍 ${spot.name} (${spot.zh})</strong><div style="margin-top:4px;">${spot.fact}</div>`;
+        if (!explored.has(spot.id)) {
+          explored.add(spot.id);
+          addRewards(4, 2);
+          if (explored.size === 4) { markPeriodDone('geo'); toast('🗺️ Explored 4 world regions! Geography period completed!'); }
+        }
+      }
+    });
+  });
+
+  cleanupActive = () => { VoiceSpeech.stop(); };
 }
 
 /* ==========================================================================
@@ -5944,6 +6590,7 @@ function renderAccountsModal() {
 
 document.getElementById('btnAccounts').addEventListener('click', () => {
   SFX.click(); renderAccountsModal();
+  const ci = document.getElementById('cloudSyncInput'); if (ci) ci.value = CampusSync.getCloudUrl();
   document.getElementById('accountsModal').classList.remove('hidden');
 });
 document.getElementById('btnCloseAccounts').addEventListener('click', () => {
@@ -5988,6 +6635,66 @@ document.getElementById('btnImportSave').addEventListener('click', () => {
     toast(`✅ Restored ${STATE.name}'s save data!`);
     navigate('hub');
   } catch (e) { toast('❌ Invalid save code. Please check and try again.'); }
+});
+
+// ---- LIVE PROXIMITY STUDENT CHAT MODAL ----
+let activePeerChatId = null;
+
+function openPeerChatModal(peer) {
+  activePeerChatId = peer.id;
+  document.getElementById('peerChatAv').textContent = peer.avatar || '🎒';
+  document.getElementById('peerChatName').textContent = peer.name;
+  document.getElementById('peerChatBadge').textContent = `🟢 ${peer.country || 'Online Student'}`;
+  document.getElementById('peerChatSub').textContent = `Shared Campus · ${peer.xp || 0} XP`;
+  renderPeerChatLog();
+  document.getElementById('peerChatModal').classList.remove('hidden');
+}
+
+function renderPeerChatLog() {
+  const log = document.getElementById('peerChatLog');
+  const msgs = CampusSync.getChat(activePeerChatId);
+  if (!msgs.length) {
+    log.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12px; margin-top:46px;">👋 Say hello to your campus classmate! Type a message or tap a quick English phrase below.</div>`;
+  } else {
+    log.innerHTML = msgs.map(m => `<div class="chat-msg ${m.fromMe ? 'me' : 'peer'}">${m.text}<div style="font-size:10px; opacity:0.7; margin-top:2px;">${m.time}</div></div>`).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+function sendCurrentPeerChat(txt) {
+  const clean = String(txt || '').trim();
+  if (!clean || !activePeerChatId) return;
+  SFX.click();
+  CampusSync.sendChat(activePeerChatId, clean);
+  document.getElementById('peerChatInput').value = '';
+  renderPeerChatLog();
+}
+
+document.getElementById('btnSendPeerMsg').addEventListener('click', () => {
+  sendCurrentPeerChat(document.getElementById('peerChatInput').value);
+});
+document.getElementById('peerChatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendCurrentPeerChat(e.target.value);
+});
+document.querySelectorAll('#peerQuickRow .quick-chip').forEach(b => {
+  b.addEventListener('click', () => sendCurrentPeerChat(b.dataset.qmsg));
+});
+document.getElementById('btnClosePeerChat').addEventListener('click', () => {
+  activePeerChatId = null; VoiceSpeech.stop();
+  document.getElementById('peerChatModal').classList.add('hidden');
+});
+
+// Wire Optional Cloud Shared-Campus Sync URL
+document.getElementById('btnSaveCloudUrl').addEventListener('click', () => {
+  const val = document.getElementById('cloudSyncInput').value.trim();
+  if (CampusSync.setCloudUrl(val)) {
+    document.getElementById('cloudSyncStatus').textContent = val
+      ? `✅ Connected to Shared Campus Cloud (${val})! Students on all devices now appear live together!`
+      : 'Local multi-tab & saved-student presence active.';
+    toast(val ? '🌐 Connected to Shared Campus Multiplayer!' : 'Switched to local campus sync.');
+  } else {
+    toast('❌ Please enter a valid https:// Firebase Realtime Database URL.');
+  }
 });
 
 window.onload = () => {
