@@ -807,6 +807,59 @@
     display: block;
   }
 
+
+  /* Space-Saving Compact Daily Routine Strip at Bottom of Campus */
+  .compact-routine-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+    overflow-x: auto; padding: 6px 2px 2px;
+    scrollbar-width: thin;
+  }
+  .routine-pill {
+    flex: 1 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--paper); border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 6px 10px;
+    font-size: 12px; font-weight: 800; color: var(--ink);
+    cursor: pointer; white-space: nowrap;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+  .routine-pill:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .routine-pill.current { border-color: var(--accent); background: rgba(245,158,11,0.12); }
+  .routine-pill.done { border-color: var(--success); background: rgba(16,185,129,0.08); opacity: 0.85; }
+  .routine-time { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+  /* Realistic Staggered 3-Row QWERTY Keyboard for Typing Dash */
+  .qwerty-board {
+    display: flex; flex-direction: column; gap: 6px;
+    background: #0f172a; padding: 10px 8px; border-radius: 14px;
+    margin-top: 10px; user-select: none;
+  }
+  .qwerty-row { display: flex; justify-content: center; gap: 5px; }
+  .qwerty-row.r2 { padding-left: 16px; padding-right: 16px; }
+  .qwerty-row.r3 { padding-left: 36px; padding-right: 36px; }
+  .q-key {
+    flex: 1; max-width: 52px; min-width: 26px; height: 42px;
+    border-radius: 8px; background: #1e293b; color: #f8fafc;
+    border: 1px solid #334155; border-bottom: 3px solid #020617;
+    font-weight: 900; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.08s, background 0.1s;
+  }
+  .q-key.next-hint {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #0f172a; border-color: #fef08a; transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+  }
+  .q-key.pressed { background: #10b981 !important; color: #fff !important; transform: translateY(2px); }
+
+  /* Music Theory Explorer Cards */
+  .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .theory-card {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .inst-ex-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -1086,16 +1139,22 @@ const SFX = (() => {
 /* ==========================================================================
    1B. ENGLISH VOICE SPEECH ENGINE (iPhone / iPad / Android Sound Card TTS)
    ========================================================================== */
+const ACCENT_PROFILES = {
+  'en-US': { label: '🇺🇸 American',   lang: 'en-US', rate: 0.96, pitch: 1.02 },
+  'en-GB': { label: '🇬🇧 British',    lang: 'en-GB', rate: 0.94, pitch: 1.05 },
+  'en-AU': { label: '🇦🇺 Australian', lang: 'en-AU', rate: 0.98, pitch: 1.08 },
+  'en-IN': { label: '🇮🇳 Indian',     lang: 'en-IN', rate: 0.95, pitch: 0.96 },
+  'en-CA': { label: '🇨🇦 Canadian',   lang: 'en-CA', rate: 0.97, pitch: 1.00 },
+  'en-IE': { label: '🇮🇪 Irish',      lang: 'en-IE', rate: 0.96, pitch: 1.10 },
+  'en-ZA': { label: '🇿🇦 South African', lang: 'en-ZA', rate: 0.93, pitch: 0.94 }
+};
+
 const VoiceSpeech = (() => {
-  let preferredVoice = null;
+  let allVoices = [];
   function loadVoices() {
     try {
       if (!('speechSynthesis' in window)) return;
-      const list = window.speechSynthesis.getVoices() || [];
-      preferredVoice = list.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google|Siri|Aria/i.test(v.name))
-        || list.find(v => /en[-_]US/i.test(v.lang))
-        || list.find(v => /^en/i.test(v.lang))
-        || null;
+      allVoices = window.speechSynthesis.getVoices() || [];
     } catch (e) {}
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -1105,17 +1164,21 @@ const VoiceSpeech = (() => {
   function stop() {
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  function speak(text) {
+  function speak(text, accentKey = 'en-US') {
     if (SFX.muted || !text) return;
     try {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+      const prof = ACCENT_PROFILES[accentKey] || ACCENT_PROFILES['en-US'];
       const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = 'en-US';
-      u.rate = 0.96;
-      u.pitch = 1.04;
-      if (!preferredVoice) loadVoices();
-      if (preferredVoice) u.voice = preferredVoice;
+      u.lang = prof.lang;
+      u.rate = prof.rate;
+      u.pitch = prof.pitch;
+      if (!allVoices.length) loadVoices();
+      const exact = allVoices.find(v => v.lang && v.lang.toLowerCase().replace('_','-') === prof.lang.toLowerCase());
+      const fallbackEn = allVoices.find(v => v.lang && /^en/i.test(v.lang));
+      if (exact) u.voice = exact;
+      else if (fallbackEn) u.voice = fallbackEn;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1750,28 +1813,157 @@ const QuestionBank = (() => {
   // Track recently asked to avoid repeats
   const recentKeys = [];
 
+  // ---- PROCEDURAL RANDOM GENERATORS FOR SCIENCE, ENGLISH & WORLD GEOGRAPHY ----
+  function generateScienceQuestion() {
+    const mode = randInt(1, 3);
+    if (mode === 1) {
+      // Metric Unit Conversion Generator
+      const km = randInt(2, 25);
+      return makeNumericQ('science', 'Metric Conversions',
+        `In science lab, how many meters are equal to ${km} kilometers?`, km * 1000,
+        `1 kilometer = 1,000 meters, so ${km} × 1,000 = ${km * 1000} meters.`, ' m',
+        `在科学实验中，${km} 千米 (kilometers) 等于多少米 (meters)？`, '',
+        ['kilometers: 千米','meters: 米']);
+    }
+    if (mode === 2) {
+      // Temperature Freezing/Boiling Difference
+      const curT = randInt(12, 88);
+      const diff = 100 - curT;
+      return makeNumericQ('science', 'Thermal Science',
+        `Water in a beaker is at ${curT}°C. How many more degrees must it warm up to reach its boiling point (100°C)?`, diff,
+        `Water boils at 100°C. 100°C - ${curT}°C = ${diff}°C.`, '°C',
+        `烧杯里的水当前温度是 ${curT}°C，还需要升高多少摄氏度才能达到沸点 (100°C)？`, '',
+        ['beaker: 烧杯','boiling point: 沸点']);
+    }
+    // Planet Distance Order Quiz Generator
+    const planets = ['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+    const pZh = ['水星','金星','地球','火星','木星','土星','天王星','海王星'];
+    const ord = ['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+    const idx = randInt(0, 7);
+    const ans = planets[idx];
+    const wrongs = shuffle(planets.filter(p => p !== ans)).slice(0, 3);
+    const opts = shuffle([ans, ...wrongs]);
+    return {
+      subject: 'science', topic: 'Solar System Order',
+      q: `Which planet is the ${ord[idx]} planet from the Sun in our solar system?`,
+      qZh: `在太阳系中，距离太阳第 ${idx + 1} 近的行星是哪一颗？`,
+      opts, a: opts.indexOf(ans),
+      explain: `From the Sun outward: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune — #${idx + 1} is ${ans}!`,
+      kw: [`${ans}: ${pZh[idx]}`, 'solar system: 太阳系']
+    };
+  }
+
+  function generateEnglishQuestion() {
+    const pairs = [
+      ['swift','fast','rapid','slow','迅速的/快的'], ['ancient','very old','historic','modern','古老的'],
+      ['enormous','huge','gigantic','tiny','巨大的'], ['joyful','happy','cheerful','gloomy','快乐的'],
+      ['cautious','careful','watchful','reckless','谨慎的'], ['fragile','delicate','breakable','sturdy','脆弱的'],
+      ['brilliant','bright/smart','clever','dull','聪明的/明亮的'], ['polite','courteous','respectful','rude','有礼貌的'],
+      ['wealthy','rich','prosperous','poor','富有的'], ['silent','quiet','hushed','noisy','安静的']
+    ];
+    const [word, syn, , ant, zh] = pick(pairs);
+    const askSyn = Math.random() < 0.55;
+    const target = askSyn ? syn : ant;
+    const others = shuffle(pairs.filter(p => p[0] !== word).map(p => askSyn ? p[1] : p[3])).slice(0, 3);
+    const opts = shuffle([target, ...others]);
+    return {
+      subject: 'english', topic: askSyn ? 'Synonym Builder' : 'Antonym Builder',
+      q: `Choose the best ${askSyn ? 'SYNONYM (same meaning)' : 'ANTONYM (opposite meaning)'} for the word "${word.toUpperCase()}":`,
+      qZh: `请为单词 "${word}"（${zh}）选择最准确的${askSyn ? '近义词 (synonym)' : '反义词 (antonym)'}：`,
+      opts, a: opts.indexOf(target),
+      explain: `"${word}" means ${syn}, and its opposite is "${ant}".`,
+      kw: [`${word}: ${zh}`, askSyn ? 'synonym: 近义词' : 'antonym: 反义词']
+    };
+  }
+
+  function generateWorldQuestion() {
+    const caps = [
+      ['South Korea','Seoul','韩国','首尔'], ['Brazil','Brasília','巴西','巴西利亚'],
+      ['Egypt','Cairo','埃及','开罗'], ['Germany','Berlin','德国','柏林'],
+      ['Spain','Madrid','西班牙','马德里'], ['India','New Delhi','印度','新德里'],
+      ['Thailand','Bangkok','泰国','曼谷'], ['Mexico','Mexico City','墨西哥','墨西哥城'],
+      ['Greece','Athens','希腊','雅典'], ['Kenya','Nairobi','肯尼亚','内罗毕'],
+      ['New Zealand','Wellington','新西兰','惠灵顿'], ['Norway','Oslo','挪威','奥斯陆']
+    ];
+    const [country, cap, cZh, capZh] = pick(caps);
+    const wrongs = shuffle(caps.filter(c => c[1] !== cap).map(c => c[1])).slice(0, 3);
+    const opts = shuffle([cap, ...wrongs]);
+    return {
+      subject: 'world', topic: 'World Capitals',
+      q: `What is the capital city of ${country}?`,
+      qZh: `${cZh} (${country}) 的首都是哪座城市？`,
+      opts, a: opts.indexOf(cap),
+      explain: `${cap} is the national capital of ${country}!`,
+      kw: [`${country}: ${cZh}`, `${cap}: ${capZh}`, 'capital city: 首都']
+    };
+  }
+
+  // ---- AUTONOMOUS ONLINE PUZZLE UPGRADER (Open Trivia DB — Safe Offline Fallback!) ----
+  let onlineSynced = false;
+  function decodeHtml(str) {
+    const t = document.createElement('textarea');
+    t.innerHTML = str;
+    return t.value;
+  }
+  async function syncOnline(manual = false) {
+    if (onlineSynced && !manual) return 0;
+    try {
+      const resp = await fetch('https://opentdb.com/api.php?amount=15&difficulty=easy&type=multiple');
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.results)) return 0;
+      let added = 0;
+      data.results.forEach(item => {
+        const q = decodeHtml(item.question);
+        const correct = decodeHtml(item.correct_answer);
+        const wrongs = item.incorrect_answers.map(decodeHtml);
+        if (CURATED.some(x => x.q === q)) return;
+        const cat = (item.category || '').toLowerCase();
+        const subject = cat.includes('science') || cat.includes('nature') || cat.includes('computer') ? 'science'
+          : cat.includes('geography') || cat.includes('history') ? 'world'
+          : cat.includes('music') ? 'music'
+          : cat.includes('book') ? 'english' : 'logic';
+        const opts = shuffle([correct, ...wrongs]);
+        CURATED.push({
+          subject, topic: '🌐 Online · ' + (item.category || 'Knowledge').replace('Science: ', ''),
+          q, opts, a: opts.indexOf(correct),
+          explain: `Correct answer: ${correct} (synced live from Open Trivia DB).`
+        });
+        added++;
+      });
+      onlineSynced = true;
+      if (manual && added > 0) toast(`🌐 Synced +${added} fresh Grade 6 puzzles from the internet!`);
+      return added;
+    } catch (e) {
+      if (manual) toast('📡 Offline mode: using built-in 260+ puzzles & infinite generators!');
+      return 0;
+    }
+  }
+
   function getQuestion(subject) {
-    // 55% procedural for math, 35% procedural for logic, 100% curated for science/english/world/music
     if (subject === 'math') return generateMathQuestion();
     if (subject === 'logic' && Math.random() < 0.35) return generateLogicQuestion();
+    if (subject === 'science' && Math.random() < 0.28) return generateScienceQuestion();
+    if (subject === 'english' && Math.random() < 0.28) return generateEnglishQuestion();
+    if (subject === 'world' && Math.random() < 0.28) return generateWorldQuestion();
+
     let pool;
     if (subject === 'mixed') {
-      if (Math.random() < 0.3) return generateMathQuestion();
-      if (Math.random() < 0.12) return generateLogicQuestion();
+      const r = Math.random();
+      if (r < 0.25) return generateMathQuestion();
+      if (r < 0.35) return generateScienceQuestion();
+      if (r < 0.45) return generateEnglishQuestion();
+      if (r < 0.55) return generateWorldQuestion();
       pool = CURATED.filter(q => q.subject !== 'music');
     } else {
       pool = CURATED.filter(q => q.subject === subject);
     }
     if (!pool.length) return generateMathQuestion();
     let fresh = pool.filter(q => !recentKeys.includes(q.q));
-    if (!fresh.length) {
-      recentKeys.length = 0;
-      fresh = pool;
-    }
+    if (!fresh.length) { recentKeys.length = 0; fresh = pool; }
     const chosen = pick(fresh);
     recentKeys.push(chosen.q);
-    if (recentKeys.length > 40) recentKeys.shift();
-    // Shuffle options cleanly
+    if (recentKeys.length > 45) recentKeys.shift();
     const pairs = chosen.opts.map((text, idx) => ({ text, isAns: idx === chosen.a }));
     const sh = shuffle(pairs);
     return {
@@ -1789,6 +1981,7 @@ const QuestionBank = (() => {
 
   return {
     getQuestion,
+    syncOnline,
     curatedCount: CURATED.length
   };
 })();
@@ -2412,7 +2605,7 @@ const BUILDINGS = [
     rooms: [
       { floor: '2F', name: 'Orchestra Instrument Museum', icon: '🎺', go: 'music', tab: 'museum' },
       { floor: '1F', name: 'Music & Instrument Knowledge Quiz', icon: '🧠', go: 'music', tab: 'puzzles' },
-      { floor: '1F', name: 'Concert Stage · Rhythm Beat Tap', icon: '🎵', go: 'music', tab: 'rhythm' }
+      { floor: '1F', name: 'Music Theory & Ear-Training Lab', icon: '🎼', go: 'music', tab: 'theory' }
     ]
   },
   {
@@ -2561,12 +2754,13 @@ function renderNpcDialogLine() {
   const line = pool[activeNpcIdx % pool.length];
   document.getElementById('npcModalAv').textContent = activeNpcRef.av;
   document.getElementById('npcModalName').textContent = activeNpcRef.name;
-  document.getElementById('npcModalRole').textContent = activeNpcRef.roleLabel;
+  const accProf = ACCENT_PROFILES[activeNpcRef.accent] || ACCENT_PROFILES['en-US'];
+  document.getElementById('npcModalRole').textContent = `${activeNpcRef.roleLabel} · ${accProf.label} Accent`;
   document.getElementById('npcModalSub').textContent = activeNpcRef.sub || 'Maple Creek Elementary';
   document.getElementById('npcModalCat').textContent = line.cat;
   document.getElementById('npcModalText').textContent = line.en;
   document.getElementById('npcModalZh').textContent = line.zh;
-  VoiceSpeech.speak(line.en);
+  VoiceSpeech.speak(line.en, activeNpcRef.accent || 'en-US');
 }
 
 document.getElementById('btnNpcNext').addEventListener('click', () => {
@@ -2668,26 +2862,17 @@ function renderHub(stage) {
       </div>
     </div>
 
-    <div class="section-head" style="margin-top:4px;">
-      <h2>📅 Daily Routine (${DAYS[STATE.dayIdx]} · 20 min = 1 School Day)</h2>
-      <span style="font-size:12px; color:var(--muted); font-weight:700;">${STATE.schedule.filter(p=>p.done).length}/6 periods · Study Rank #${getStudyRanking().myRank}</span>
-    </div>
-    <div class="schedule-strip" id="scheduleStrip"></div>
+    <div class="compact-routine-bar" id="scheduleStrip" title="Today's Compact Daily Routine — tap any period to jump in!"></div>
   `;
 
   const strip = stage.querySelector('#scheduleStrip');
   STATE.schedule.forEach(p => {
     const isCur = nextPeriod && nextPeriod.id === p.id;
-    const card = document.createElement('div');
-    card.className = `period-card ${p.done ? 'done' : isCur ? 'current' : ''}`;
-    card.innerHTML = `
-      ${p.done ? `<span class="period-badge ok">✓ Done</span>` : isCur ? `<span class="period-badge now">Guide</span>` : ''}
-      <div class="period-num">P${p.id + 1} · ${p.startMin ? formatGameTime(p.startMin) : periodTimes[p.id]} (${p.durMin || (p.type==='class'?95:45)}m)</div>
-      <div class="period-title">${p.icon} ${p.name}</div>
-      <div class="period-sub">${p.room}</div>
-    `;
-    card.addEventListener('click', () => launchPeriod(p));
-    strip.appendChild(card);
+    const pill = document.createElement('button');
+    pill.className = `routine-pill ${p.done ? 'done' : isCur ? 'current' : ''}`;
+    pill.innerHTML = `<span>${p.icon} ${p.name}</span><span class="routine-time">${p.startMin ? formatGameTime(p.startMin).replace(' AM','').replace(' PM','') : ''}</span>${p.done ? '<span style="color:var(--success);">✓</span>' : isCur ? '<span style="color:var(--accent);">●</span>' : ''}`;
+    pill.addEventListener('click', () => launchPeriod(p));
+    strip.appendChild(pill);
   });
 
   const btnJump = stage.querySelector('#btnStartNext');
@@ -2734,24 +2919,24 @@ function renderHub(stage) {
 
   // 18 Diverse Talkable Campus NPCs (Teachers, Students, Manager, Cleaner, Librarian, Guard, Chef, Coach)
   const npcs = [
-    { name: 'Principal Adams', roleLabel: 'School Manager', roleType: 'manager',   av: '🎓', x: 820,  y: 590,  tx: 1080, ty: 590,  spd: 42, sub: 'Main Hall Entrance' },
-    { name: 'Ms. Evelyn',      roleLabel: 'Grade 6 Teacher',roleType: 'teacher',   av: '👩‍🏫', x: 1180, y: 600,  tx: 1420, ty: 600,  spd: 46, sub: 'Math & ELA Mentor' },
-    { name: 'Mr. Newton',      roleLabel: 'Science Teacher',roleType: 'teacher',   av: '🧪', x: 1700, y: 560,  tx: 1940, ty: 560,  spd: 44, sub: 'Science Wing' },
-    { name: 'Ms. Harmony',     roleLabel: 'Music Teacher',  roleType: 'teacher',   av: '🎵', x: 480,  y: 1650, tx: 720,  ty: 1650, spd: 46, sub: 'Grand Theater' },
-    { name: 'Coach Carter',    roleLabel: 'PE Coach',       roleType: 'teacher',   av: '🏀', x: 2580, y: 590,  tx: 2820, ty: 640,  spd: 62, sub: 'PE Action Arena' },
-    { name: 'Uncle Ben',       roleLabel: 'Campus Cleaner', roleType: 'cleaner',   av: '🧹', x: 1610, y: 1200, tx: 1920, ty: 1200, spd: 40, sub: 'Keeping Maple Plaza spotless!' },
-    { name: 'Auntie Mei',      roleLabel: 'Park Cleaner',   roleType: 'cleaner',   av: '🌿', x: 880,  y: 1920, tx: 1060, ty: 2040, spd: 38, sub: 'Blossom Park Caretaker' },
-    { name: 'Ms. Paige',       roleLabel: 'Librarian',      roleType: 'librarian', av: '📚', x: 420,  y: 1100, tx: 660,  ty: 1100, spd: 42, sub: 'Maple Grand Library' },
-    { name: 'Officer Ray',     roleLabel: 'Security Guard', roleType: 'guard',     av: '👮', x: 1760, y: 1460, tx: 1760, ty: 1720, spd: 45, sub: 'Campus Safety Patrol' },
-    { name: 'Chef Marco',      roleLabel: 'Cafeteria Chef', roleType: 'chef',      av: '👨‍🍳', x: 1320, y: 1260, tx: 1500, ty: 1340, spd: 44, sub: 'Lunchroom & Snacks' },
-    { name: 'Maya',            roleLabel: 'Student · #1',   roleType: 'student',   av: '🧮', x: 960,  y: 660,  tx: 1180, ty: 780,  spd: 62, sub: 'Grade 6 Math Captain' },
-    { name: 'Leo',             roleLabel: 'Student · #2',   roleType: 'student',   av: '🔬', x: 1840, y: 660,  tx: 2040, ty: 820,  spd: 58, sub: 'Astronomy Club' },
-    { name: 'Chloe',           roleLabel: 'Student · #3',   roleType: 'student',   av: '📖', x: 640,  y: 1320, tx: 880,  ty: 1460, spd: 54, sub: 'Reading Club' },
-    { name: 'Sam',             roleLabel: 'Student · #5',   roleType: 'student',   av: '🌍', x: 1640, y: 1320, tx: 1920, ty: 1320, spd: 56, sub: 'Geography Whiz' },
-    { name: 'Nova',            roleLabel: 'Student · #4',   roleType: 'student',   av: '🧩', x: 1360, y: 940,  tx: 1580, ty: 1080, spd: 58, sub: 'Puzzle Solver' },
-    { name: 'Zoe',             roleLabel: 'Student',        roleType: 'student',   av: '🎨', x: 660,  y: 2080, tx: 860,  ty: 2180, spd: 48, sub: 'Art & Sketch Club' },
-    { name: 'Ethan',           roleLabel: 'Student',        roleType: 'student',   av: '🏃', x: 2480, y: 960,  tx: 3120, ty: 960,  spd: 86, sub: 'Track Team' },
-    { name: 'Kai',             roleLabel: 'Student',        roleType: 'student',   av: '⛵', x: 1800, y: 1810, tx: 1960, ty: 1810, spd: 48, sub: 'Lake Explorer' }
+    { name: 'Principal Adams', roleLabel: 'School Manager', roleType: 'manager',   accent: 'en-GB', av: '🎓', x: 820,  y: 590,  tx: 1080, ty: 590,  spd: 42, sub: 'Main Hall Entrance' },
+    { name: 'Ms. Evelyn',      roleLabel: 'Grade 6 Teacher',roleType: 'teacher',   accent: 'en-US', av: '👩‍🏫', x: 1180, y: 600,  tx: 1420, ty: 600,  spd: 46, sub: 'Math & ELA Mentor' },
+    { name: 'Mr. Newton',      roleLabel: 'Science Teacher',roleType: 'teacher',   accent: 'en-IN', av: '🧪', x: 1700, y: 560,  tx: 1940, ty: 560,  spd: 44, sub: 'Science Wing' },
+    { name: 'Ms. Harmony',     roleLabel: 'Music Teacher',  roleType: 'teacher',   accent: 'en-IE', av: '🎵', x: 480,  y: 1650, tx: 720,  ty: 1650, spd: 46, sub: 'Grand Theater' },
+    { name: 'Coach Carter',    roleLabel: 'PE Coach',       roleType: 'teacher',   accent: 'en-AU', av: '🏀', x: 2580, y: 590,  tx: 2820, ty: 640,  spd: 62, sub: 'PE Action Arena' },
+    { name: 'Uncle Ben',       roleLabel: 'Campus Cleaner', roleType: 'cleaner',   accent: 'en-CA', av: '🧹', x: 1610, y: 1200, tx: 1920, ty: 1200, spd: 40, sub: 'Keeping Maple Plaza spotless!' },
+    { name: 'Auntie Mei',      roleLabel: 'Park Cleaner',   roleType: 'cleaner',   accent: 'en-GB', av: '🌿', x: 880,  y: 1920, tx: 1060, ty: 2040, spd: 38, sub: 'Blossom Park Caretaker' },
+    { name: 'Ms. Paige',       roleLabel: 'Librarian',      roleType: 'librarian', accent: 'en-GB', av: '📚', x: 420,  y: 1100, tx: 660,  ty: 1100, spd: 42, sub: 'Maple Grand Library' },
+    { name: 'Officer Ray',     roleLabel: 'Security Guard', roleType: 'guard',     accent: 'en-ZA', av: '👮', x: 1760, y: 1460, tx: 1760, ty: 1720, spd: 45, sub: 'Campus Safety Patrol' },
+    { name: 'Chef Marco',      roleLabel: 'Cafeteria Chef', roleType: 'chef',      accent: 'en-AU', av: '👨‍🍳', x: 1320, y: 1260, tx: 1500, ty: 1340, spd: 44, sub: 'World Cuisine Canteen' },
+    { name: 'Maya',            roleLabel: 'Student · #1',   roleType: 'student',   accent: 'en-US', av: '🧮', x: 960,  y: 660,  tx: 1180, ty: 780,  spd: 62, sub: 'Grade 6 Math Captain' },
+    { name: 'Leo',             roleLabel: 'Student · #2',   roleType: 'student',   accent: 'en-CA', av: '🔬', x: 1840, y: 660,  tx: 2040, ty: 820,  spd: 58, sub: 'Astronomy Club' },
+    { name: 'Chloe',           roleLabel: 'Student · #3',   roleType: 'student',   accent: 'en-GB', av: '📖', x: 640,  y: 1320, tx: 880,  ty: 1460, spd: 54, sub: 'Reading Club' },
+    { name: 'Sam',             roleLabel: 'Student · #5',   roleType: 'student',   accent: 'en-AU', av: '🌍', x: 1640, y: 1320, tx: 1920, ty: 1320, spd: 56, sub: 'Geography Whiz' },
+    { name: 'Nova',            roleLabel: 'Student · #4',   roleType: 'student',   accent: 'en-IN', av: '🧩', x: 1360, y: 940,  tx: 1580, ty: 1080, spd: 58, sub: 'Puzzle Solver' },
+    { name: 'Zoe',             roleLabel: 'Student',        roleType: 'student',   accent: 'en-IE', av: '🎨', x: 660,  y: 2080, tx: 860,  ty: 2180, spd: 48, sub: 'Art & Sketch Club' },
+    { name: 'Ethan',           roleLabel: 'Student',        roleType: 'student',   accent: 'en-US', av: '🏃', x: 2480, y: 960,  tx: 3120, ty: 960,  spd: 86, sub: 'Track Team' },
+    { name: 'Kai',             roleLabel: 'Student',        roleType: 'student',   accent: 'en-ZA', av: '⛵', x: 1800, y: 1810, tx: 1960, ty: 1810, spd: 48, sub: 'Lake Explorer' }
   ];
 
   for (let i = 0; i < 32; i++) {
@@ -3584,7 +3769,11 @@ function renderClassView(stage, subject, mode) {
       <div class="chalkboard">
         <div class="chalk-meta">
           <span id="qTopic">Loading...</span>
-          <span id="qHudRight">Score: 0 · Streak: 🔥 0</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" id="btnReadQ" style="min-height:30px; padding:4px 10px; font-size:12px;">🔊 Read Question</button>
+            <button class="btn btn-sm btn-soft" id="btnSyncOnline" style="min-height:30px; padding:4px 10px; font-size:12px;">🌐 Online Puzzles</button>
+            <span id="qHudRight">Score: 0 · Streak: 🔥 0</span>
+          </div>
         </div>
         <div class="question-text" id="qText"></div>
         <div class="diagram-stage hidden" id="qDiagram"></div>
@@ -3700,6 +3889,7 @@ function renderClassView(stage, subject, mode) {
     curQ = QuestionBank.getQuestion(subject);
     qTopic.textContent = `📌 ${curQ.topic}`;
     qText.textContent = curQ.q;
+    VoiceSpeech.speak(curQ.q, 'en-US');
     if (curQ.svg) { qDiagram.innerHTML = curQ.svg; qDiagram.classList.remove('hidden'); }
     else { qDiagram.innerHTML = ''; qDiagram.classList.add('hidden'); }
     explainBox.classList.add('hidden');
@@ -3784,6 +3974,9 @@ function renderClassView(stage, subject, mode) {
     }
   }
 
+  stage.querySelector('#btnReadQ').addEventListener('click', () => { if (curQ) VoiceSpeech.speak(curQ.q, 'en-US'); });
+  stage.querySelector('#btnSyncOnline').addEventListener('click', () => { QuestionBank.syncOnline(true); });
+
   // Powerups
   stage.querySelector('#pwFifty').addEventListener('click', () => {
     if (answered || matchOver || powerups.fifty <= 0) return;
@@ -3839,6 +4032,7 @@ function renderClassView(stage, subject, mode) {
   cleanupActive = () => {
     clearTimers();
     if (blitzTimer) clearInterval(blitzTimer);
+    VoiceSpeech.stop();
     window.removeEventListener('keydown', onKey);
   };
 
@@ -4682,17 +4876,36 @@ function renderPEView(stage, sport) {
     const CUTE_PALS = ['🐱','🦊','🐼','🦉','🐰','🦄','🐻','🐸'];
     const BALLOON_COLS = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb7185'];
 
-    // Add optional compact on-screen QWERTY tap keyboard for iPhone/iPad right below canvas!
+    // Realistic Staggered 3-Row QWERTY Keyboard Layout with Live Next-Key Glow!
     const kbDiv = document.createElement('div');
-    kbDiv.className = 'typing-kb';
-    'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').forEach(ch => {
-      const kb = document.createElement('button');
-      kb.className = 'typing-key'; kb.textContent = ch;
-      kb.addEventListener('mousedown', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
-      kb.addEventListener('touchstart', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
-      kbDiv.appendChild(kb);
+    kbDiv.className = 'qwerty-board';
+    const keyMap = {};
+    [['QWERTYUIOP','r1'], ['ASDFGHJKL','r2'], ['ZXCVBNM','r3']].forEach(([rowStr, cls]) => {
+      const rEl = document.createElement('div');
+      rEl.className = 'qwerty-row ' + cls;
+      rowStr.split('').forEach(ch => {
+        const kb = document.createElement('button');
+        kb.className = 'q-key'; kb.textContent = ch;
+        kb.addEventListener('mousedown', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
+        kb.addEventListener('touchstart', e => { e.preventDefault(); handleTypeChar(ch.toLowerCase()); });
+        rEl.appendChild(kb);
+        keyMap[ch.toLowerCase()] = kb;
+      });
+      kbDiv.appendChild(rEl);
     });
     stage.querySelector('#peWrap').after(kbDiv);
+
+    function updateNextKeyHighlight() {
+      Object.values(keyMap).forEach(el => el.classList.remove('next-hint'));
+      if (!running) return;
+      const targetB = (activeBalloon && !activeBalloon.dead)
+        ? activeBalloon
+        : balloons.filter(b => !b.dead).sort((a,b) => a.y - b.y)[0];
+      if (targetB && targetB.word[targetB.typed]) {
+        const kEl = keyMap[targetB.word[targetB.typed]];
+        if (kEl) kEl.classList.add('next-hint');
+      }
+    }
 
     let running = false, score = 0, streak = 0, wordsPopped = 0, charsTyped = 0, charsWrong = 0, timeLeft = 60, lastT = 0;
     let balloons = [], sparks = [], popups = [], spawnT = 0, activeBalloon = null;
@@ -4761,6 +4974,8 @@ function renderPEView(stage, sport) {
         activeBalloon.typed++;
         activeBalloon.bounce = 1;
         charsTyped++;
+        const pressedEl = keyMap[ch];
+        if (pressedEl) { pressedEl.classList.add('pressed'); setTimeout(() => pressedEl.classList.remove('pressed'), 140); }
         SFX.playNote(scaleNotes[(activeBalloon.typed - 1) % scaleNotes.length], 0.16, 'marimba');
         for (let i = 0; i < 6; i++) {
           sparks.push({ x: activeBalloon.x, y: activeBalloon.y, vx: (Math.random()-0.5)*180, vy: (Math.random()-0.5)*180, c: '#fde047', life: 0.4 });
@@ -4768,9 +4983,11 @@ function renderPEView(stage, sport) {
         if (activeBalloon.typed >= activeBalloon.word.length) {
           activeBalloon.dead = true;
           streak++; wordsPopped++;
-          const pts = 10 + activeBalloon.word.length * 2 + Math.min(15, streak * 2);
+          const fever = streak >= 5 ? 2 : 1;
+          const pts = (10 + activeBalloon.word.length * 2 + Math.min(15, streak * 2)) * fever;
           score += pts;
           SFX.correct();
+          VoiceSpeech.speak(activeBalloon.word, 'en-US');
           for (let i = 0; i < 16; i++) {
             sparks.push({ x: activeBalloon.x, y: activeBalloon.y, vx: (Math.random()-0.5)*260, vy: (Math.random()-0.5)*260, c: activeBalloon.col, life: 0.65 });
           }
@@ -4819,7 +5036,8 @@ function renderPEView(stage, sport) {
           if (b.y < -36) { b.dead = true; if (activeBalloon === b) activeBalloon = null; streak = 0; }
         });
         balloons = balloons.filter(b => !b.dead);
-        hudLeft.textContent = `⌨️ Score: ${score} · Words: ${wordsPopped} · 🔥 ${streak}`;
+        updateNextKeyHighlight();
+        hudLeft.textContent = `⌨️ Score: ${score} · Words: ${wordsPopped} · 🔥 ${streak}${streak >= 5 ? ' · 🌈 2X FEVER!' : ''}`;
         hudRight.textContent = `⏱️ ${Math.ceil(timeLeft)}s`;
       }
 
@@ -4978,22 +5196,70 @@ const PIANO_BLACK = [
 ];
 
 const INSTRUMENTS_MUSEUM = [
-  { name: 'Violin', zh: '小提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 69, inst: 'piano', fact: 'Smallest & highest-pitched bowed string instrument in the orchestra; played with a horsehair bow.' },
-  { name: 'Cello', zh: '大提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 55, inst: 'piano', fact: 'Rests on the floor with an endpin and produces warm, rich bass-to-tenor melodies.' },
-  { name: 'Concert Harp', zh: '竖琴', fam: 'Strings · 弦乐', icon: '🎼', midi: 72, inst: 'marimba', fact: 'Has 47 plucked strings and 7 foot pedals to create dreamy, sparkling arpeggios.' },
-  { name: 'Flute', zh: '长笛', fam: 'Woodwind · 木管', icon: '🪈', midi: 76, inst: 'piano', fact: 'Made of silver or gold today, yet belongs to woodwinds because air splits across an embouchure hole.' },
-  { name: 'Clarinet', zh: '单簧管', fam: 'Woodwind · 木管', icon: '🎷', midi: 64, inst: 'piano', fact: 'Uses a single bamboo reed that vibrates rapidly to create a smooth, expressive tone.' },
-  { name: 'Saxophone', zh: '萨克斯', fam: 'Woodwind · 木管', icon: '🎷', midi: 62, inst: 'synth', fact: 'Invented by Adolphe Sax in the 1840s; made of brass but classified as a woodwind due to its reed!' },
-  { name: 'Trumpet', zh: '小号', fam: 'Brass · 铜管', icon: '🎺', midi: 70, inst: 'synth', fact: 'Brightest brass instrument; players buzz their lips into a cup mouthpiece and press 3 valves.' },
-  { name: 'Trombone', zh: '长号', fam: 'Brass · 铜管', icon: '🎺', midi: 58, inst: 'synth', fact: 'Uses a telescoping U-shaped slide instead of valves to glide smoothly between pitches.' },
-  { name: 'Tuba', zh: '大号', fam: 'Brass · 铜管', icon: '📯', midi: 48, inst: 'synth', fact: 'Largest and lowest-pitched brass instrument, anchoring the bass foundation of the orchestra!' },
-  { name: 'Timpani', zh: '定音鼓', fam: 'Percussion · 打击乐', icon: '🥁', midi: 50, inst: 'marimba', fact: 'Large copper kettle drums with foot pedals that tune exact musical notes!' },
-  { name: 'Xylophone', zh: '木琴', fam: 'Percussion · 打击乐', icon: '🪘', midi: 74, inst: 'marimba', fact: 'Wooden bars arranged like a keyboard, struck with mallets for crisp, bright melodies.' },
-  { name: 'Grand Piano', zh: '三角钢琴', fam: 'Keyboard · 键盘乐', icon: '🎹', midi: 60, inst: 'piano', fact: 'Has 88 keys! Pressing a key swings a felt hammer against steel strings — both string & percussion!' }
+  { name: 'Violin', zh: '小提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 69, inst: 'piano',
+    origin: '16th-century Italy (Amati & Stradivari)',
+    how: 'Drawing a horsehair bow across 4 tuned strings (G-D-A-E) makes the wooden soundbox resonate brightly.',
+    piece: 'Vivaldi — The Four Seasons (Spring)',
+    examples: { scale: [69,71,73,74,76], melody: [76,74,73,71,69,73,76], arp: [69,73,76,81] } },
+  { name: 'Cello', zh: '大提琴', fam: 'Strings · 弦乐', icon: '🎻', midi: 55, inst: 'piano',
+    origin: '16th-century Northern Italy',
+    how: 'Rests on the floor with a metal endpin; its large hollow body produces a warm voice close to the human singing range.',
+    piece: 'J.S. Bach — Cello Suite No. 1 in G Major',
+    examples: { scale: [48,50,52,53,55], melody: [48,55,64,62,64,55,64], arp: [48,52,55,60] } },
+  { name: 'Concert Harp', zh: '竖琴', fam: 'Strings · 弦乐', icon: '🎼', midi: 72, inst: 'marimba',
+    origin: 'Ancient Egypt & Mesopotamia (5,000+ years old!)',
+    how: 'Features 47 color-coded plucked strings (red = C, blue = F) and 7 foot pedals to shift sharps and flats.',
+    piece: 'Tchaikovsky — Waltz of the Flowers',
+    examples: { scale: [60,62,64,67,69,72], melody: [60,64,67,72,76,72,67], arp: [60,64,67,72,76,79] } },
+  { name: 'Flute', zh: '长笛', fam: 'Woodwind · 木管', icon: '🪈', midi: 76, inst: 'piano',
+    origin: 'Prehistoric bone flutes → Modern Boehm metal flute (1847)',
+    how: 'A reedless woodwind! Blowing air across the embouchure hole splits the airstream to create pure, airy high notes.',
+    piece: 'Debussy — Prelude to the Afternoon of a Faun',
+    examples: { scale: [72,74,76,77,79], melody: [79,77,76,74,72,76,79], arp: [72,76,79,84] } },
+  { name: 'Clarinet', zh: '单簧管', fam: 'Woodwind · 木管', icon: '🎷', midi: 64, inst: 'piano',
+    origin: 'Germany, ~1700 (Johann Christoph Denner)',
+    how: 'Uses a single cane reed strapped to a mouthpiece; plays both woody, mysterious low notes and bright high melodies.',
+    piece: 'Mozart — Clarinet Concerto in A Major',
+    examples: { scale: [60,62,64,65,67], melody: [64,67,72,71,69,67,64], arp: [60,64,67,72] } },
+  { name: 'Saxophone', zh: '萨克斯', fam: 'Woodwind · 木管', icon: '🎷', midi: 62, inst: 'synth',
+    origin: 'Belgium, 1840s (Adolphe Sax)',
+    how: 'Made of brass yet classified as a woodwind because a single bamboo reed produces its rich, expressive jazz tone!',
+    piece: 'Gershwin — Rhapsody in Blue',
+    examples: { scale: [60,63,65,67,70], melody: [60,63,65,66,65,63,60], arp: [60,63,67,70] } },
+  { name: 'Trumpet', zh: '小号', fam: 'Brass · 铜管', icon: '🎺', midi: 70, inst: 'synth',
+    origin: 'Ancient ceremonial horns → Valved trumpet (1820s)',
+    how: 'Players buzz their lips into a cup mouthpiece and press 3 piston valves to change tubing length for heroic fanfares.',
+    piece: 'Haydn — Trumpet Concerto in E-flat',
+    examples: { scale: [60,62,64,67,72], melody: [60,60,67,67,72,72,67], arp: [60,64,67,72] } },
+  { name: 'Trombone', zh: '长号', fam: 'Brass · 铜管', icon: '🎺', midi: 58, inst: 'synth',
+    origin: '15th-century Europe (originally called the "sackbut")',
+    how: 'Instead of valves, a telescoping U-shaped slide extends smoothly to glide (glissando) seamlessly between notes!',
+    piece: 'Beethoven — Symphony No. 5 (Finale)',
+    examples: { scale: [53,55,57,58,60], melody: [53,55,57,58,60,58,57], arp: [53,57,60,65] } },
+  { name: 'Tuba', zh: '大号', fam: 'Brass · 铜管', icon: '📯', midi: 48, inst: 'synth',
+    origin: 'Berlin, Germany, 1835',
+    how: 'Over 5 meters of coiled brass tubing make the tuba the deepest, boldest bass anchor of the brass family.',
+    piece: 'John Williams — Star Wars / Jabba’s Theme',
+    examples: { scale: [41,43,45,46,48], melody: [48,48,43,41,43,48], arp: [41,45,48,53] } },
+  { name: 'Timpani', zh: '定音鼓', fam: 'Percussion · 打击乐', icon: '🥁', midi: 50, inst: 'marimba',
+    origin: 'Middle Eastern kettle drums → European Orchestra (17th c.)',
+    how: 'Copper bowls topped with stretched drumheads; foot pedals tighten or loosen tension to play exact musical pitches!',
+    piece: 'Richard Strauss — Also sprach Zarathustra',
+    examples: { scale: [48,50,53,55], melody: [48,55,48,55,48,55,60], arp: [48,55,60] } },
+  { name: 'Xylophone', zh: '木琴', fam: 'Percussion · 打击乐', icon: '🪘', midi: 74, inst: 'marimba',
+    origin: 'Southeast Asia & Africa → Modern Concert Orchestra',
+    how: 'Tuned rosewood bars arranged like piano keys; striking shorter bars creates higher, crisp sparkling sounds.',
+    piece: 'Saint-Saëns — Danse Macabre (Fossils)',
+    examples: { scale: [72,74,76,79,81], melody: [72,76,79,76,74,77,72], arp: [72,76,79,84] } },
+  { name: 'Grand Piano', zh: '三角钢琴', fam: 'Keyboard · 键盘乐', icon: '🎹', midi: 60, inst: 'piano',
+    origin: 'Florence, Italy, ~1700 (Bartolomeo Cristofori)',
+    how: 'Has 88 keys! Pressing a key launches a felt hammer against steel strings — it can play both soft (piano) and loud (forte)!',
+    piece: 'Beethoven — Für Elise & Moonlight Sonata',
+    examples: { scale: [60,62,64,65,67,69,71,72], melody: [64,63,64,63,64,59,62,60,57], arp: [60,64,67,72] } }
 ];
 
 function renderMusicView(stage, tab) {
-  if (!['museum','puzzles','rhythm'].includes(tab)) tab = 'museum';
+  if (!['museum','theory','puzzles'].includes(tab)) tab = 'museum';
   stage.innerHTML = `
     <div class="card">
       <div class="class-header">
@@ -5003,25 +5269,25 @@ function renderMusicView(stage, tab) {
         </div>
         <div class="mode-tabs">
           <button class="btn btn-sm ${tab==='museum'?'btn-primary':'btn-soft'}" data-tab="museum">🎺 Instrument Museum</button>
+          <button class="btn btn-sm ${tab==='theory'?'btn-purple':'btn-soft'}" data-tab="theory">🎼 Music Theory & Ear Lab</button>
           <button class="btn btn-sm ${tab==='puzzles'?'btn-accent':'btn-soft'}" data-tab="puzzles">🧠 Music Knowledge Quiz</button>
-          <button class="btn btn-sm ${tab==='rhythm'?'btn-purple':'btn-soft'}" data-tab="rhythm">🎵 Rhythm Beat Tap</button>
         </div>
       </div>
       <div id="musicBody"></div>
     </div>
   `;
 
-  stage.querySelector('#btnBackHub').addEventListener('click', () => navigate('hub'));
+  stage.querySelector('#btnBackHub').addEventListener('click', () => { VoiceSpeech.stop(); navigate('hub'); });
   stage.querySelectorAll('.mode-tabs button').forEach(b => {
-    b.addEventListener('click', () => navigate('music', { tab: b.dataset.tab }));
+    b.addEventListener('click', () => { VoiceSpeech.stop(); navigate('music', { tab: b.dataset.tab }); });
   });
 
   const body = stage.querySelector('#musicBody');
 
-  // ---------- TAB 1: ORCHESTRA INSTRUMENT MUSEUM (LEARN & LISTEN!) ----------
+  // ---------- TAB 1: DEEP ORCHESTRA INSTRUMENT MUSEUM (3 PLAYABLE EXAMPLES EACH!) ----------
   if (tab === 'museum') {
     body.innerHTML = `
-      <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">Tap any instrument card to hear a musical sample, learn its orchestra family, and study for the Music Knowledge Quiz! (No tricky piano key typing needed!)</p>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">Explore all 12 orchestra instruments! Read each instrument's history, how it makes sound, and famous concert piece — and tap <strong>Scale</strong>, <strong>Melody</strong>, or <strong>Arpeggio</strong> to hear 3 musical examples!</p>
       <div class="inst-grid" id="instGrid"></div>
     `;
     const grid = body.querySelector('#instGrid');
@@ -5029,41 +5295,134 @@ function renderMusicView(stage, tab) {
     INSTRUMENTS_MUSEUM.forEach(item => {
       const card = document.createElement('div');
       card.className = 'inst-card';
+      card.style.cursor = 'default';
       card.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span style="font-size:30px;">${item.icon}</span>
           <span class="inst-fam">${item.fam}</span>
         </div>
         <div style="font-weight:900; font-size:16px;">${item.name} <span style="color:var(--muted); font-size:13px;">(${item.zh})</span></div>
-        <div style="font-size:13px; color:var(--muted); line-height:1.45;">${item.fact}</div>
-        <div style="font-size:12px; font-weight:800; color:var(--primary); margin-top:4px;">🔊 Tap to Hear Sample</div>
+        <div style="font-size:12px; color:var(--primary); font-weight:700;">📜 Origin: ${item.origin}</div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.45;">${item.how}</div>
+        <div style="font-size:12px; color:var(--ink); font-weight:700;">🎵 Famous Piece: ${item.piece}</div>
+        <div class="inst-ex-row">
+          <button class="btn btn-sm btn-soft" data-ex="scale" style="min-height:32px; padding:4px 9px; font-size:11px;">🎵 Scale</button>
+          <button class="btn btn-sm btn-primary" data-ex="melody" style="min-height:32px; padding:4px 9px; font-size:11px;">🎶 Melody</button>
+          <button class="btn btn-sm btn-accent" data-ex="arp" style="min-height:32px; padding:4px 9px; font-size:11px;">✨ Arpeggio</button>
+        </div>
       `;
-      card.addEventListener('click', () => {
-        card.classList.add('playing');
-        setTimeout(() => card.classList.remove('playing'), 550);
-        // Play a pleasant 3-note arpeggio in that instrument's range!
-        [0, 4, 7].forEach((off, idx) => SFX.playNote(item.midi + off, 0.34, item.inst, idx * 0.14));
-        if (!explored.has(item.name)) {
-          explored.add(item.name);
-          addRewards(4, 2);
-          if (explored.size === 4) {
-            markPeriodDone('music');
-            toast('🎵 Explored 4 orchestra instruments! Music period completed!');
+      card.querySelectorAll('[data-ex]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const notes = item.examples[btn.dataset.ex] || [item.midi];
+          card.classList.add('playing');
+          setTimeout(() => card.classList.remove('playing'), notes.length * 160 + 250);
+          notes.forEach((m, idx) => SFX.playNote(m, 0.36, item.inst, idx * 0.16));
+          if (!explored.has(item.name)) {
+            explored.add(item.name);
+            addRewards(5, 2);
+            if (explored.size === 3) {
+              markPeriodDone('music');
+              toast('🎵 Explored 3 orchestra instruments! Music period completed!');
+            }
           }
-        }
+        });
       });
       grid.appendChild(card);
     });
   }
 
-  // ---------- TAB 2: MUSIC & INSTRUMENT KNOWLEDGE QUIZ ----------
-  else if (tab === 'puzzles') {
+  // ---------- TAB 2: INTERACTIVE MUSIC THEORY & EAR-TRAINING LAB ----------
+  else if (tab === 'theory') {
+    let earAns = '', earDone = false;
+    body.innerHTML = `
+      <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">Learn real Grade 6 music fundamentals by listening! Tap any concept to hear it demonstrated, then test your ear below.</p>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <div style="font-weight:900; font-size:15px;">🎼 Major vs. Minor Chords (大调与小调)</div>
+          <div style="font-size:13px; color:var(--muted);">Major chords sound bright & joyful; Minor chords sound mysterious or emotional (the middle note is lowered by 1 half-step!).</div>
+          <div class="inst-ex-row">
+            <button class="btn btn-sm btn-success" id="btnDemoMajor">☀️ Hear Major (C-E-G)</button>
+            <button class="btn btn-sm btn-purple" id="btnDemoMinor">🌙 Hear Minor (C-E♭-G)</button>
+          </div>
+        </div>
+        <div class="theory-card">
+          <div style="font-weight:900; font-size:15px;">⏱️ Tempo: Adagio vs. Allegro (速度术语)</div>
+          <div style="font-size:13px; color:var(--muted);"><strong>Adagio</strong> means slow and graceful (~65 BPM), while <strong>Allegro</strong> means fast, lively, and cheerful (~135 BPM)!</div>
+          <div class="inst-ex-row">
+            <button class="btn btn-sm btn-soft" id="btnDemoSlow">🐢 Hear Adagio</button>
+            <button class="btn btn-sm btn-accent" id="btnDemoFast">🐇 Hear Allegro</button>
+          </div>
+        </div>
+        <div class="theory-card">
+          <div style="font-weight:900; font-size:15px;">🔊 Dynamics: Piano (p) vs. Forte (f)</div>
+          <div style="font-size:13px; color:var(--muted);">Italian dynamics control volume: <strong>p (Piano)</strong> = soft, <strong>f (Forte)</strong> = loud, and <strong>Crescendo (&lt;)</strong> = gradually louder!</div>
+          <div class="inst-ex-row">
+            <button class="btn btn-sm btn-soft" id="btnDemoSoft">🤫 Piano (p)</button>
+            <button class="btn btn-sm btn-primary" id="btnDemoLoud">📢 Forte (f)</button>
+            <button class="btn btn-sm btn-accent" id="btnDemoCresc">📈 Crescendo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chalkboard">
+        <div class="chalk-meta">
+          <span>🎧 Interactive Ear-Training Challenge</span>
+          <button class="btn btn-sm btn-accent" id="btnNewEar">🔊 Play Mystery Sound</button>
+        </div>
+        <div class="question-text" id="earPrompt" style="min-height:42px; font-size:19px;">Tap "Play Mystery Sound" to test whether you hear a Happy Major Chord or Mysterious Minor Chord!</div>
+        <div class="options-grid" id="earOpts">
+          <button class="opt-btn" data-ear="major"><span class="opt-key">A</span><span>☀️ Major Chord (Bright & Happy · 大三和弦)</span></button>
+          <button class="opt-btn" data-ear="minor"><span class="opt-key">B</span><span>🌙 Minor Chord (Mysterious & Emotional · 小三和弦)</span></button>
+        </div>
+        <div id="earFeedback" style="margin-top:10px; font-weight:800; font-size:14px; color:#fde047;"></div>
+      </div>
+    `;
+
+    body.querySelector('#btnDemoMajor').addEventListener('click', () => { [60,64,67].forEach((m,i) => SFX.playNote(m, 0.7, 'piano', i*0.08, 0.16)); });
+    body.querySelector('#btnDemoMinor').addEventListener('click', () => { [60,63,67].forEach((m,i) => SFX.playNote(m, 0.7, 'piano', i*0.08, 0.16)); });
+    body.querySelector('#btnDemoSlow').addEventListener('click', () => { [60,64,67,72].forEach((m,i) => SFX.playNote(m, 0.45, 'piano', i*0.45, 0.16)); });
+    body.querySelector('#btnDemoFast').addEventListener('click', () => { [60,64,67,72,67,64,60].forEach((m,i) => SFX.playNote(m, 0.16, 'piano', i*0.14, 0.16)); });
+    body.querySelector('#btnDemoSoft').addEventListener('click', () => { [64,67,72].forEach((m,i) => SFX.playNote(m, 0.4, 'piano', i*0.15, 0.05)); });
+    body.querySelector('#btnDemoLoud').addEventListener('click', () => { [64,67,72].forEach((m,i) => SFX.playNote(m, 0.4, 'piano', i*0.15, 0.28)); });
+    body.querySelector('#btnDemoCresc').addEventListener('click', () => { [60,62,64,65,67,69,71,72].forEach((m,i) => SFX.playNote(m, 0.22, 'piano', i*0.14, 0.04 + i*0.03)); });
+
+    function playMysteryChord() {
+      earDone = false;
+      earAns = Math.random() < 0.5 ? 'major' : 'minor';
+      const root = 57 + Math.floor(Math.random() * 8);
+      const third = earAns === 'major' ? root + 4 : root + 3;
+      [root, third, root + 7].forEach((m, i) => SFX.playNote(m, 0.75, 'piano', i * 0.07, 0.18));
+      body.querySelector('#earFeedback').textContent = '👂 Listening... Was that Major or Minor?';
+    }
+    body.querySelector('#btnNewEar').addEventListener('click', playMysteryChord);
+    body.querySelectorAll('[data-ear]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (!earAns) { playMysteryChord(); return; }
+        if (earDone) return;
+        earDone = true;
+        const ok = b.dataset.ear === earAns;
+        if (ok) {
+          SFX.correct(); markPeriodDone('music'); addRewards(10, 5);
+          body.querySelector('#earFeedback').textContent = `✅ Spot on! That was a ${earAns.toUpperCase()} chord! (+10 XP, +5 ⭐) Tap "Play Mystery Sound" for another!`;
+        } else {
+          SFX.wrong();
+          body.querySelector('#earFeedback').textContent = `❌ Good try! That was a ${earAns.toUpperCase()} chord (${earAns==='major'?'大三和弦':'小三和弦'}). Tap "Play Mystery Sound" to try again!`;
+        }
+      });
+    });
+  }
+
+  // ---------- TAB 3: MUSIC & INSTRUMENT KNOWLEDGE QUIZ (WITH ENGLISH VOICE!) ----------
+  else {
     let cur = null, answered = false, pScore = 0, audioTimers = [];
     body.innerHTML = `
       <div class="chalkboard">
         <div class="chalk-meta">
           <span id="mpTopic">🎵 Music & Instrument Knowledge</span>
-          <span id="mpScore">Score: 0</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-sm btn-soft" id="btnReadMp" style="min-height:30px; padding:4px 10px; font-size:12px;">🔊 Read Question</button>
+            <span id="mpScore">Score: 0</span>
+          </div>
         </div>
         <div class="question-text" id="mpText"></div>
         <div id="mpAudioRow" style="margin-bottom:14px;" class="hidden">
@@ -5085,7 +5444,8 @@ function renderMusicView(stage, tab) {
     const mpExplain = body.querySelector('#mpExplain');
     const mpExplainText = body.querySelector('#mpExplainText');
 
-    function stopAudio() { audioTimers.forEach(clearTimeout); audioTimers = []; }
+    function stopAudio() { audioTimers.forEach(clearTimeout); audioTimers = []; VoiceSpeech.stop(); }
+    body.querySelector('#btnReadMp').addEventListener('click', () => { if (cur) VoiceSpeech.speak(cur.q, 'en-IE'); });
 
     function makeAudioPuzzle() {
       const song = SONGS[Math.floor(Math.random() * SONGS.length)];
@@ -5098,7 +5458,7 @@ function renderMusicView(stage, tab) {
         opts, a: opts.indexOf(song.name),
         explain: `That melody is "${song.name}"!`,
         play: () => {
-          stopAudio();
+          audioTimers.forEach(clearTimeout); audioTimers = [];
           song.notes.slice(0, 8).forEach((m, i) => {
             audioTimers.push(setTimeout(() => SFX.playNote(m, 0.34, 'piano'), i * song.tempo));
           });
@@ -5108,7 +5468,7 @@ function renderMusicView(stage, tab) {
 
     function loadMP() {
       stopAudio(); answered = false;
-      cur = Math.random() < 0.28 ? makeAudioPuzzle() : QuestionBank.getQuestion('music');
+      cur = Math.random() < 0.25 ? makeAudioPuzzle() : QuestionBank.getQuestion('music');
       mpTopic.textContent = cur.topic;
       mpText.textContent = cur.q;
       mpExplain.classList.add('hidden');
@@ -5117,7 +5477,10 @@ function renderMusicView(stage, tab) {
         mpAudioRow.classList.remove('hidden');
         btnPlayClue.onclick = () => cur.play();
         cur.play();
-      } else mpAudioRow.classList.add('hidden');
+      } else {
+        mpAudioRow.classList.add('hidden');
+        VoiceSpeech.speak(cur.q, 'en-IE');
+      }
 
       cur.opts.forEach((o, i) => {
         const b = document.createElement('button');
@@ -5148,121 +5511,6 @@ function renderMusicView(stage, tab) {
     body.querySelector('#btnMpNext').addEventListener('click', loadMP);
     cleanupActive = stopAudio;
     loadMP();
-  }
-
-  // ---------- TAB 3: SIMPLE 4-PAD RHYTHM BEAT TAP ----------
-  else {
-    body.innerHTML = `
-      <div class="canvas-wrap">
-        <div class="canvas-hud">
-          <div class="canvas-pill" id="rHudLeft">Score: 0 · 🔥 0</div>
-          <div class="canvas-pill" id="rHudRight">Notes Left: 32</div>
-        </div>
-        <canvas id="rCanvas"></canvas>
-        <div class="canvas-overlay" id="rOverlay">
-          <h3>🎵 Rhythm Beat Tap</h3>
-          <p>Tap the 4 colorful music pads right as the falling notes cross the golden line!</p>
-          <button class="btn btn-purple" id="rStart">Play Concert! 🎵</button>
-        </div>
-      </div>
-      <div class="rhythm-pads">
-        <button class="rhythm-pad" data-lane="0" style="background:#ef4444;">Do</button>
-        <button class="rhythm-pad" data-lane="1" style="background:#f59e0b;">Mi</button>
-        <button class="rhythm-pad" data-lane="2" style="background:#10b981;">Sol</button>
-        <button class="rhythm-pad" data-lane="3" style="background:#3b82f6;">Do5</button>
-      </div>
-    `;
-    const canvas = body.querySelector('#rCanvas');
-    const ctx = canvas.getContext('2d');
-    const overlay = body.querySelector('#rOverlay');
-    const hudL = body.querySelector('#rHudLeft');
-    const hudR = body.querySelector('#rHudRight');
-    const laneColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
-    const laneMidis = [60, 64, 67, 72];
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize(); window.addEventListener('resize', resize);
-
-    let running = false, score = 0, combo = 0, spawned = 0, totalNotes = 32;
-    let notes = [], popups = [], spawnTimer = 0, lastT = 0, rafId = null;
-    const melodyPattern = [0,1,2,3, 2,1,0,2, 1,2,3,2, 0,0,1,2, 3,2,1,0, 2,3,2,1, 0,2,1,3, 2,1,0,3];
-
-    function startRhythm() {
-      SFX.ensure(); running = true; score = 0; combo = 0; spawned = 0;
-      notes = []; popups = []; spawnTimer = 0.25;
-      overlay.classList.add('hidden'); lastT = performance.now();
-    }
-    function endRhythm() {
-      running = false; SFX.fanfare();
-      if (score > STATE.subjects.music.bestRhythm) STATE.subjects.music.bestRhythm = score;
-      markPeriodDone('music');
-      const xp = 18 + Math.floor(score / 8), st = 6 + Math.floor(score / 20);
-      addRewards(xp, st);
-      overlay.innerHTML = `<h3>🎶 Bravo! Score: ${score}</h3><p>Earned <strong>+${xp} XP</strong> & <strong>+${st} ⭐</strong>!</p><button class="btn btn-purple" id="rRestart">Play Encore 🔄</button>`;
-      overlay.classList.remove('hidden');
-      overlay.querySelector('#rRestart').addEventListener('click', startRhythm);
-    }
-    overlay.querySelector('#rStart').addEventListener('click', startRhythm);
-
-    function hitLane(lane) {
-      if (!running) return;
-      const h = canvas.getBoundingClientRect().height || 430;
-      const hitY = h - 62;
-      const pad = body.querySelector(`.rhythm-pad[data-lane="${lane}"]`);
-      if (pad) { pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 110); }
-      let best = null, bestDist = 999;
-      notes.forEach(n => { if (!n.hit && n.lane === lane) { const d = Math.abs(n.y - hitY); if (d < bestDist) { bestDist = d; best = n; } } });
-      if (best && bestDist < 54) {
-        best.hit = true; combo++;
-        score += (bestDist < 24 ? 15 : 10) + Math.min(10, combo);
-        SFX.playNote(laneMidis[lane], 0.28, 'marimba');
-        popups.push({ x: (lane + 0.5) * (canvas.getBoundingClientRect().width / 4), y: hitY - 24, txt: bestDist < 24 ? '✨ PERFECT!' : '👍 GREAT!', c: '#fde047', life: 0.7 });
-      } else { combo = 0; }
-    }
-    body.querySelectorAll('.rhythm-pad').forEach(p => {
-      p.addEventListener('mousedown', () => hitLane(parseInt(p.dataset.lane, 10)));
-      p.addEventListener('touchstart', e => { e.preventDefault(); hitLane(parseInt(p.dataset.lane, 10)); });
-    });
-
-    function loop(now) {
-      rafId = requestAnimationFrame(loop);
-      const dt = Math.min(0.035, (now - (lastT || now)) / 1000); lastT = now;
-      const w = canvas.getBoundingClientRect().width || 640, h = canvas.getBoundingClientRect().height || 430;
-      const hitY = h - 62, lw = w / 4;
-      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#0f172a');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, h); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(i * lw + lw / 2, hitY, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = laneColors[i]; ctx.lineWidth = 3; ctx.stroke();
-      }
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(w, hitY); ctx.stroke();
-      if (running) {
-        spawnTimer -= dt;
-        if (spawnTimer <= 0 && spawned < totalNotes) { notes.push({ lane: melodyPattern[spawned % melodyPattern.length], y: -20, hit: false }); spawned++; spawnTimer = 0.48; }
-        notes.forEach(n => { n.y += 255 * dt; if (!n.hit && n.y > hitY + 56) { n.hit = true; combo = 0; } });
-        notes = notes.filter(n => !n.hit && n.y < h + 40);
-        hudL.textContent = `🎵 Score: ${score} · 🔥 ${combo}`;
-        hudR.textContent = `Remaining: ${Math.max(0, totalNotes - spawned + notes.length)}`;
-        if (spawned >= totalNotes && notes.length === 0) endRhythm();
-      }
-      notes.forEach(n => {
-        const cx = n.lane * lw + lw / 2;
-        ctx.fillStyle = laneColors[n.lane]; ctx.beginPath(); ctx.arc(cx, n.y, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♪', cx, n.y + 1);
-      });
-      popups.forEach(p => { p.y -= 40 * dt; p.life -= dt; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = '800 16px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.txt, p.x, p.y); });
-      popups = popups.filter(p => p.life > 0); ctx.globalAlpha = 1;
-    }
-    rafId = requestAnimationFrame(loop);
-    cleanupActive = () => { cancelAnimationFrame(rafId); window.removeEventListener('resize', resize); };
   }
 }
 
@@ -5489,7 +5737,7 @@ document.getElementById('btnDismissAlert').addEventListener('click', () => {
 document.getElementById('btnNpcSpeak').addEventListener('click', () => {
   if (!activeNpcRef) return;
   const pool = NPC_DIALOGUES[activeNpcRef.roleType] || NPC_DIALOGUES.student;
-  VoiceSpeech.speak(pool[activeNpcIdx % pool.length].en);
+  VoiceSpeech.speak(pool[activeNpcIdx % pool.length].en, activeNpcRef.accent || 'en-US');
 });
 document.getElementById('btnCloseNpc').addEventListener('click', () => {
   VoiceSpeech.stop();
@@ -5538,44 +5786,69 @@ document.getElementById('btnBeginSchoolDay').addEventListener('click', () => {
 });
 
 // ---- SCHOOL CANTEEN LUNCH MODAL ----
-const CANTEEN_MEALS = [
-  { id: 'teriyaki', icon: '🍱', name: 'Teriyaki Chicken Bowl', zh: '照烧鸡肉盖饭 + 水果' },
-  { id: 'pasta',    icon: '🍝', name: 'Tomato Pasta & Salad',  zh: '番茄意面 + 田园沙拉' },
-  { id: 'pizza',    icon: '🍕', name: 'Veggie Pizza & Milk',   zh: '蔬菜披萨 + 鲜牛奶' },
-  { id: 'dumpling', icon: '🥟', name: 'Steamed Dumplings',     zh: '鲜肉蒸饺 + 玉米汤' }
+const CANTEEN_RECIPES = [
+  { id: 'teriyaki', icon: '🍱', name: 'Japanese Teriyaki Salmon', origin: '🇯🇵 Japan', zh: '日式照烧三文鱼饭', nutrient: 'Omega-3 & Protein', fact: 'Salmon is rich in Omega-3 fatty acids that power up memory and focus for Grade 6 math!' },
+  { id: 'pasta',    icon: '🍝', name: 'Italian Margherita Pasta', origin: '🇮🇹 Italy', zh: '意式番茄罗勒意面', nutrient: 'Complex Carbs & Vitamin C', fact: 'Traditional Italian pasta is made from durum wheat semolina and cooked "al dente" (firm to the bite)!' },
+  { id: 'dumpling', icon: '🥟', name: 'Chinese Steamed Dumplings',origin: '🇨🇳 China', zh: '中式鲜肉蔬菜蒸饺', nutrient: 'Balanced Protein & Veggies', fact: 'Jiaozi (dumplings) have been enjoyed in China for over 1,800 years and symbolize unity and good fortune!' },
+  { id: 'taco',     icon: '🌮', name: 'Mexican Avocado Taco Bowl',origin: '🇲🇽 Mexico', zh: '墨西哥牛油果玉米碗', nutrient: 'Healthy Fats & Fiber', fact: 'Corn (maize) and avocados were first domesticated in ancient Mesoamerica thousands of years ago!' },
+  { id: 'greek',    icon: '🥗', name: 'Mediterranean Greek Salad',origin: '🇬🇷 Greece', zh: '地中海希腊蔬菜沙拉', nutrient: 'Vitamins A, K & Calcium', fact: 'Olive oil is a cornerstone of the heart-healthy Mediterranean diet practiced along the Aegean Sea!' },
+  { id: 'dal',      icon: '🍛', name: 'Indian Golden Lentil Dal', origin: '🇮🇳 India', zh: '印度黄金扁豆咖喱饭', nutrient: 'Plant Protein & Iron', fact: 'Turmeric gives golden dal its bright color and has been used in Indian cuisine for over 4,000 years!' },
+  { id: 'ratat',    icon: '🍲', name: 'French Ratatouille Stew',  origin: '🇫🇷 France', zh: '法式普罗旺斯炖菜', nutrient: 'Antioxidants & Fiber', fact: 'Ratatouille comes from Nice, France, gently simmering zucchini, eggplant, bell peppers, and tomatoes!' },
+  { id: 'bibimbap', icon: '🍚', name: 'Korean Rainbow Bibimbap',  origin: '🇰🇷 Korea', zh: '韩式五彩石锅拌饭', nutrient: '5-Color Vitamins', fact: '"Bibimbap" literally means "mixed rice" — eating 5 different vegetable colors gives diverse vitamins!' },
+  { id: 'oatmeal',  icon: '🥣', name: 'American Berry Oat Bowl',  origin: '🇺🇸 USA', zh: '美式蓝莓坚果燕麦碗', nutrient: 'Slow-Release Energy', fact: 'Whole-grain oats release steady glucose into your bloodstream so you stay energized all afternoon!' },
+  { id: 'paella',   icon: '🥘', name: 'Spanish Saffron Paella',   origin: '🇪🇸 Spain', zh: '西班牙藏红花海鲜饭', nutrient: 'Iron & Minerals', fact: 'Paella originated in Valencia, Spain, and uses saffron — the world’s most precious culinary spice!' }
 ];
-let chosenMeal = 'teriyaki';
+let todayCanteenMenu = [];
+let chosenMeal = null;
 
 function openCanteenModal() {
-  const grid = document.getElementById('canteenMealGrid');
-  grid.innerHTML = '';
-  CANTEEN_MEALS.forEach(m => {
-    const b = document.createElement('button');
-    b.className = `meal-card ${chosenMeal === m.id ? 'selected' : ''}`;
-    b.innerHTML = `<div style="font-size:28px; margin-bottom:4px;">${m.icon}</div><div>${m.name}</div><div style="font-size:11px; color:var(--muted); margin-top:2px;">${m.zh}</div>`;
-    b.addEventListener('click', () => {
-      chosenMeal = m.id; SFX.click();
-      grid.querySelectorAll('.meal-card').forEach(x => x.classList.toggle('selected', x === b));
-    });
-    grid.appendChild(b);
-  });
+  // Generate 4 fresh randomized world-cuisine dishes every visit/day!
+  todayCanteenMenu = CANTEEN_RECIPES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+  chosenMeal = todayCanteenMenu[0];
+  renderCanteenMenu();
   document.getElementById('canteenModal').classList.remove('hidden');
 }
 
+function renderCanteenMenu() {
+  const grid = document.getElementById('canteenMealGrid');
+  grid.innerHTML = '';
+  todayCanteenMenu.forEach(m => {
+    const b = document.createElement('button');
+    b.className = `meal-card ${chosenMeal && chosenMeal.id === m.id ? 'selected' : ''}`;
+    b.innerHTML = `<div style="font-size:28px; margin-bottom:3px;">${m.icon}</div><div>${m.name}</div><div style="font-size:11px; color:var(--primary); margin-top:2px;">${m.origin} · ${m.nutrient}</div><div style="font-size:11px; color:var(--muted);">${m.zh}</div>`;
+    b.addEventListener('click', () => {
+      chosenMeal = m; SFX.click();
+      renderCanteenMenu();
+      VoiceSpeech.speak(`${m.name}. ${m.fact}`, 'en-AU');
+    });
+    grid.appendChild(b);
+  });
+  const box = document.getElementById('canteenPhraseBox');
+  if (box && chosenMeal) {
+    box.innerHTML = `
+      <span class="npc-cat-tag">🌍 World Cuisine & Nutrition · ${chosenMeal.origin}</span>
+      <div><strong>${chosenMeal.name}</strong> (${chosenMeal.nutrient}): ${chosenMeal.fact}</div>
+      <div class="npc-zh-line">🍽️ 中文菜名：${chosenMeal.zh} · 营养亮点：${chosenMeal.nutrient}</div>
+    `;
+  }
+}
+
 document.getElementById('btnCloseCanteen').addEventListener('click', () => {
+  VoiceSpeech.stop();
   document.getElementById('canteenModal').classList.add('hidden');
 });
 document.getElementById('btnEatLunch').addEventListener('click', () => {
-  const meal = CANTEEN_MEALS.find(m => m.id === chosenMeal) || CANTEEN_MEALS[0];
+  const meal = chosenMeal || todayCanteenMenu[0] || CANTEEN_RECIPES[0];
+  VoiceSpeech.stop();
   document.getElementById('canteenModal').classList.add('hidden');
   SFX.fanfare();
   markPeriodDone('canteen');
   if (!STATE.dayStats.lunchEaten) {
     STATE.dayStats.lunchEaten = true;
     addRewards(20, 10);
-    toast(`🍽️ Yummy ${meal.name}! Energy recharged (+20 XP, +10 ⭐)!`);
+    toast(`🍽️ Enjoyed ${meal.name} (${meal.origin})! +20 XP & +10 ⭐!`);
   } else {
-    toast(`🍽️ Enjoyed a tasty afternoon snack (${meal.name})!`);
+    toast(`🍽️ Tasted ${meal.name} (${meal.origin})!`);
   }
   checkDailyGoal();
   if (currentView === 'hub') navigate('hub');
@@ -5719,6 +5992,7 @@ document.getElementById('btnImportSave').addEventListener('click', () => {
 
 window.onload = () => {
   const returning = loadState();
+  QuestionBank.syncOnline(false);
   renderHUD();
   navigate('hub');
   const dayKey = STATE.week * 10 + STATE.dayIdx;
