@@ -931,6 +931,16 @@
   }
   .quick-chip:hover { border-color: var(--primary); color: var(--primary); }
 
+
+  /* Mensa Visual SVG Answer Tiles */
+  .iq-svg-opt {
+    justify-content: center;
+    padding: 10px;
+    min-height: 82px;
+  }
+  .iq-svg-opt svg { display: block; width: 58px; height: 58px; }
+  .diff-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -1097,6 +1107,14 @@
     <div style="display:flex; gap:8px; margin-bottom:12px;">
       <input type="text" id="newAcctName" class="text-input" maxlength="18" placeholder="New student name..." style="flex:1;">
       <button class="btn btn-primary btn-sm" id="btnAddAcct">+ New Student</button>
+    </div>
+    <div style="border-top:1px dashed var(--border); padding-top:10px; margin-bottom:12px;">
+      <label style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">🔑 Account Sign-In (Student or Principal Admin)</label>
+      <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+        <input type="text" id="loginUser" class="text-input" placeholder="Account name (e.g. admin)" style="flex:1; min-width:120px; padding:8px 10px; font-size:13px;">
+        <input type="password" id="loginPass" class="text-input" placeholder="Password" style="flex:1; min-width:110px; padding:8px 10px; font-size:13px;">
+        <button class="btn btn-accent btn-sm" id="btnSignInAcct">Sign In</button>
+      </div>
     </div>
     <div style="border-top:1px dashed var(--border); padding-top:10px; margin-bottom:12px;">
       <label style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">💾 Cross-Device Save Code (iPhone / iPad / 32" Screen)</label>
@@ -2290,14 +2308,29 @@ const AI_RIVALS = {
 };
 
 const SHOP_ITEMS = [
-  { id: 'pet_cat',   type: 'pet',   icon: '🐈', name: 'Mochi the Desk Cat',   cost: 30, desc: 'Purrs beside your XP bar!' },
-  { id: 'pet_bot',   type: 'pet',   icon: '🤖', name: 'Beep-Boop Study Bot',  cost: 50, desc: 'Cheers you on in quizzes!' },
-  { id: 'pet_owl',   type: 'pet',   icon: '🦉', name: 'Professor Hoot',       cost: 75, desc: 'Wise Grade 6 companion.' },
-  { id: 'pet_drg',   type: 'pet',   icon: '🐉', name: 'Pocket Dragon',        cost: 120, desc: 'Legendary classroom buddy!' },
-  { id: 'thm_def',   type: 'theme', icon: '☀️', name: 'Sunny Maple Creek',    cost: 0,  val: '', desc: 'Bright & classic school day.' },
-  { id: 'thm_space', type: 'theme', icon: '🌌', name: 'Space Observatory',    cost: 45, val: 'theme-space', desc: 'Deep starry night study mode.' },
-  { id: 'thm_sakura',type: 'theme', icon: '🌸', name: 'Cherry Blossom Campus',cost: 45, val: 'theme-sakura', desc: 'Warm spring blossom palette.' },
-  { id: 'thm_arc',   type: 'theme', icon: '🕹️', name: 'Neon Arcade Club',     cost: 65, val: 'theme-arcade', desc: 'Electric purple gamer vibe!' }
+  // Outfits & Dresses (Change Student Outlook on Campus & HUD!)
+  { id: 'out_def',      type: 'outfit',  icon: '👕', name: 'Classic School Uniform', cost: 0,   ring: '#2563eb', badge: '',   desc: 'Neat Maple Creek Grade 6 everyday look.' },
+  { id: 'out_scholar',  type: 'outfit',  icon: '🎓', name: 'Honor Roll Blazer',      cost: 40,  ring: '#1d4ed8', badge: '🎓', desc: 'Crisp navy blazer & gold honor tassel!' },
+  { id: 'out_dress',    type: 'outfit',  icon: '👗', name: 'Starlight Gala Dress',   cost: 65,  ring: '#ec4899', badge: '✨', desc: 'Sparkling pink starlight dress with fairy glow!' },
+  { id: 'out_hero',     type: 'outfit',  icon: '🦸', name: 'Super Scholar Cape',     cost: 90,  ring: '#ef4444', badge: '⚡', desc: 'Flowing crimson hero cape on campus!' },
+  { id: 'out_astro',    type: 'outfit',  icon: '🧑‍🚀', name: 'Galaxy Astronaut Suit',  cost: 120, ring: '#06b6d4', badge: '🪐', desc: 'High-tech space explorer suit & cyan visor!' },
+  { id: 'out_royal',    type: 'outfit',  icon: '👑', name: 'Golden Crown Royal Robe',cost: 165, ring: '#f59e0b', badge: '👑', desc: 'Prestigious golden crown for Top Scholars!' },
+  // Rideable Campus Vehicles (Bicycle -> Scooter -> Sports Car -> Flying Helicopter!)
+  { id: 'veh_none',     type: 'vehicle', icon: '👟', name: 'On Foot (Sneakers)',     cost: 0,   spd: 1.0,  fly: false, desc: 'Classic walking & running sneakers.' },
+  { id: 'veh_bike',     type: 'vehicle', icon: '🚲', name: 'Campus Cruiser Bicycle', cost: 70,  spd: 1.38, fly: false, desc: 'Zip along campus boulevards at 1.38× speed!' },
+  { id: 'veh_scooter',  type: 'vehicle', icon: '🛴', name: 'Turbo Electric Scooter', cost: 110, spd: 1.55, fly: false, desc: 'Smooth neon scooter — 1.55× speed!' },
+  { id: 'veh_car',      type: 'vehicle', icon: '🏎️', name: 'Solar Sports Car',       cost: 190, spd: 1.80, fly: false, desc: 'Sleek solar convertible with headlights — 1.8× speed!' },
+  { id: 'veh_heli',     type: 'vehicle', icon: '🚁', name: 'Golden Sky Helicopter',  cost: 320, spd: 2.05, fly: true,  desc: '2× speed + FLIES RIGHT OVER buildings, trees & Mirror Lake!' },
+  // Desk Pets
+  { id: 'pet_cat',      type: 'pet',     icon: '🐈', name: 'Mochi the Desk Cat',     cost: 30,  desc: 'Purrs beside your XP bar!' },
+  { id: 'pet_bot',      type: 'pet',     icon: '🤖', name: 'Beep-Boop Study Bot',    cost: 50,  desc: 'Cheers you on in quizzes!' },
+  { id: 'pet_owl',      type: 'pet',     icon: '🦉', name: 'Professor Hoot',         cost: 75,  desc: 'Wise Grade 6 companion.' },
+  { id: 'pet_drg',      type: 'pet',     icon: '🐉', name: 'Pocket Dragon',          cost: 120, desc: 'Legendary classroom buddy!' },
+  // Campus Themes
+  { id: 'thm_def',      type: 'theme',   icon: '☀️', name: 'Sunny Maple Creek',      cost: 0,   val: '', desc: 'Bright & classic school day.' },
+  { id: 'thm_space',    type: 'theme',   icon: '🌌', name: 'Space Observatory',      cost: 45,  val: 'theme-space', desc: 'Deep starry night study mode.' },
+  { id: 'thm_sakura',   type: 'theme',   icon: '🌸', name: 'Cherry Blossom Campus',  cost: 45,  val: 'theme-sakura', desc: 'Warm spring blossom palette.' },
+  { id: 'thm_arc',      type: 'theme',   icon: '🕹️', name: 'Neon Arcade Club',       cost: 65,  val: 'theme-arcade', desc: 'Electric purple gamer vibe!' }
 ];
 
 const BADGES = [
@@ -2380,13 +2413,15 @@ const DEFAULT_STATE = () => ({
     music:   { bestRhythm: 0, bestEcho: 0, puzzlesCorrect: 0, puzzlesTotal: 0 }
   },
   badges: [],
-  owned: ['thm_def'],
+  owned: ['thm_def', 'out_def', 'veh_none'],
   equippedPet: '',
-  equippedTheme: ''
+  equippedTheme: '',
+  equippedOutfit: 'out_def',
+  equippedVehicle: 'veh_none'
 });
 
 let STATE = DEFAULT_STATE();
-const GAME_SCHEMA_VERSION = 4; // Upgrade-safe schema — preserves 100% of existing student accounts forever!
+const GAME_SCHEMA_VERSION = 7; // Upgrade-safe schema — preserves 100% of existing student accounts forever!
 const STORAGE_KEY = 'maple_creek_g6_v1';
 const ACCOUNTS_KEY = 'maple_creek_accounts_v2';
 const ACCOUNTS_BACKUP_KEY = 'maple_creek_accounts_vault_backup';
@@ -2551,8 +2586,23 @@ function formatGameTime(mins) {
   return `${String(h12).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${ampm}`;
 }
 
+function getActiveGuidedPeriod() {
+  const nowM = STATE.gameMinutes || getGlobalCampusClock().gameMinutes;
+  // 1. Prefer an uncompleted period whose time window is currently active or coming up next
+  const upcoming = STATE.schedule.find(p => {
+    if (!p || p.done) return false;
+    const st = p.startMin || 490;
+    const dur = p.durMin || 60;
+    return (st + dur) >= nowM - 5;
+  });
+  // 2. Otherwise fall back to the first remaining uncompleted period of today
+  return upcoming || STATE.schedule.find(p => !p.done) || null;
+}
+
 let lastBellPeriod = -1;
 let dismissedAlertPeriod = -1;
+let bellInitialized = false;
+
 setInterval(() => {
   const clk = getGlobalCampusClock();
   const prevDay = STATE.lastGlobalDayNum;
@@ -2561,21 +2611,34 @@ setInterval(() => {
   STATE.week = clk.week;
   if (prevDay !== undefined && prevDay !== clk.globalDayNum) {
     syncPersonalDayToGlobalClock();
+    bellInitialized = false;
     SFX.bell();
     toast(`🌅 New Global School Day (${DAYS[clk.dayIdx]})! Fresh personal itinerary ready!`);
     if (currentView === 'hub') navigate('hub');
   }
+
+  // On first tick after load, initialize lastBellPeriod to periods already started so old bells don't spam
+  if (!bellInitialized) {
+    bellInitialized = true;
+    STATE.schedule.forEach((p, idx) => {
+      const bm = p.startMin || PERIOD_BELL_MINS[idx] || (490 + idx * 75);
+      if (STATE.gameMinutes > bm + 2) lastBellPeriod = Math.max(lastBellPeriod, idx);
+    });
+  }
+
+  // Check every uncompleted period for upcoming/starting bell regardless of what class the student is currently taking!
   STATE.schedule.forEach((p, idx) => {
     if (!p || p.done) return;
     const bm = p.startMin || PERIOD_BELL_MINS[idx] || (490 + idx * 75);
     const minsUntil = Math.ceil(bm - STATE.gameMinutes);
-    if (minsUntil <= 10 && minsUntil >= -5 && currentView !== 'hub' && dismissedAlertPeriod !== idx) {
+    const isAboutToBegin = (minsUntil <= 12 && minsUntil >= -8);
+    if (isAboutToBegin && currentView !== 'hub' && dismissedAlertPeriod !== idx) {
       const alertEl = document.getElementById('nextClassAlert');
       const alertTxt = document.getElementById('nextClassAlertText');
       if (alertEl && alertTxt) {
         alertTxt.textContent = minsUntil > 0
-          ? `Next period (${p.icon} ${p.name}) starts in ${minsUntil} min (${formatGameTime(bm)})!`
-          : `${p.icon} ${p.name} has started (${formatGameTime(bm)})! Head to ${p.room}!`;
+          ? `Next class (${p.icon} ${p.name}) begins in ${minsUntil} min (${formatGameTime(bm)}) in ${p.room}!`
+          : `🔔 ${p.icon} ${p.name} has started (${formatGameTime(bm)})! Follow the golden guide to ${p.room}!`;
         alertEl.classList.remove('hidden');
       }
     }
@@ -2588,18 +2651,17 @@ setInterval(() => {
         if (ov) {
           ov.innerHTML = `
             <h3>🔔 School Bell! ${p.icon} ${p.name} is Starting!</h3>
-            <p>PE play stopped automatically so you won't be late for <strong>${p.name}</strong> in <strong>${p.room}</strong>! Follow the golden guide on campus.</p>
+            <p>PE play stopped automatically so you won't miss <strong>${p.name}</strong> in <strong>${p.room}</strong>!</p>
             <button class="btn btn-accent" id="btnPeBellGoCampus">🏃 Go to Campus & Follow Guide →</button>
           `;
           ov.classList.remove('hidden');
           ov.querySelector('#btnPeBellGoCampus').addEventListener('click', () => navigate('hub'));
         }
-        toast(`🔔 PE stopped! Time for ${p.icon} ${p.name}!`);
-      } else {
-        toast(`🔔 ${formatGameTime(bm)} Bell! Time for ${p.icon} ${p.name} — follow the golden guide!`);
       }
+      toast(`🔔 ${formatGameTime(bm)} Bell! Time for ${p.icon} ${p.name} (${p.room})!`);
     }
   });
+
   const hudDay = document.getElementById('hudDay');
   if (hudDay) hudDay.textContent = `🌍 ${DAYS[clk.dayIdx]} · ${formatGameTime(clk.gameMinutes)}`;
   const liveClk = document.getElementById('liveCampusClock');
@@ -2613,6 +2675,7 @@ setInterval(() => {
 const CampusSync = (() => {
   const peers = {}; // id -> { id, name, avatar, x, y, xp, country, accent, isRemote, lastMsg, lastSeen }
   const chatHistory = {}; // peerId -> [{ fromMe, text, time }]
+  const seenChatKeys = new Set();
   let bc = null;
   try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel('maple_creek_shared_campus_v1'); } catch (e) {}
 
@@ -2728,6 +2791,20 @@ const CampusSync = (() => {
         Object.values(data).forEach(d => {
           if (!d || !d.id || d.id === STATE.id || (now - (d.ts || 0)) > 90000) return;
           peers[d.id] = { id: d.id, name: d.name, avatar: d.avatar || '🎒', x: d.x || 1760, y: d.y || 1385, xp: d.xp || 0, country: d.device || '🌐 Online', accent: 'en-US', isLiveRemote: true, lastSeen: now };
+        });
+      }).catch(() => {});
+      // Also poll shared campus chat messages so connected students worldwide can talk live!
+      fetch(`${url}/campus_chat.json?orderBy="$key"&limitToLast=25`).then(r => r.json()).then(chats => {
+        if (!chats) return;
+        Object.entries(chats).forEach(([k, m]) => {
+          if (!m || seenChatKeys.has(k) || m.fromId === STATE.id) return;
+          if (m.toId === STATE.id || m.toId === 'ALL') {
+            seenChatKeys.add(k);
+            if (!chatHistory[m.fromId]) chatHistory[m.fromId] = [];
+            chatHistory[m.fromId].push({ fromMe: false, text: m.text, time: formatGameTime(getGlobalCampusClock().gameMinutes) });
+            toast(`💬 ${m.fromName}: "${m.text}"`);
+            if (activePeerChatId === m.fromId) renderPeerChatLog();
+          }
         });
       }).catch(() => {});
     }
@@ -2884,6 +2961,8 @@ function navigate(view, params = {}) {
   else if (view === 'pe') renderPEView(stage, params.sport || 'hoops');
   else if (view === 'music') renderMusicView(stage, params.tab || 'museum');
   else if (view === 'geo') renderGeoView(stage, params.tab || 'map');
+  else if (view === 'iq') renderIQView(stage, params.tab || 'matrix');
+  else if (view === 'admin') renderAdminDashboard(stage);
   else if (view === 'report') renderReportCard(stage);
   else if (view === 'shop') renderShop(stage);
 }
@@ -2918,7 +2997,8 @@ const BUILDINGS = [
     rooms: [
       { floor: '3F', name: 'Rooftop Observatory · Space & NGSS', icon: '🔭', go: 'class', subject: 'science' },
       { floor: '2F', name: 'Room 6B · Science Lab', icon: '🔬', go: 'class', subject: 'science' },
-      { floor: '1F', name: 'Logic & Robotics Puzzle Lab', icon: '🧩', go: 'class', subject: 'logic' }
+      { floor: '1F', name: 'Logic & Robotics Puzzle Lab', icon: '🧩', go: 'class', subject: 'logic' },
+      { floor: '1F', name: 'IQ Pattern Matrix & Figure Puzzles', icon: '🧠', go: 'iq', tab: 'matrix' }
     ]
   },
   {
@@ -2965,6 +3045,35 @@ const BUILDINGS = [
     id: 'canteen', name: 'Maple School Canteen', short: 'School Canteen (1F)', floors: 1,
     x: 1080, y: 1460, w: 340, h: 200, roof: '#ea580c', wall: '#fff7ed', accent: '#c2410c',
     doorX: 1250, doorY: 1660, icon: '🍽️', isCanteen: true,
+    rooms: []
+  },
+  {
+    id: 'iq_pavilion', name: 'IQ & Visual Figure Puzzle Pavilion', short: 'IQ Puzzle Hall (2F)', floors: 2,
+    x: 1120, y: 2630, w: 380, h: 210, roof: '#4f46e5', wall: '#eef2ff', accent: '#3730a3',
+    doorX: 1310, doorY: 2840, icon: '🧠',
+    rooms: [
+      { floor: '2F', name: 'Visual Pattern Matrix (IQ Grid)', icon: '🔷', go: 'iq', tab: 'matrix' },
+      { floor: '1F', name: 'Spatial Counting & Cubes', icon: '🔺', go: 'iq', tab: 'spatial' },
+      { floor: '1F', name: 'Mensa Number Series', icon: '🔢', go: 'iq', tab: 'sequence' },
+      { floor: '1F', name: 'Mensa Odd-One-Out', icon: '🧩', go: 'iq', tab: 'analogy' }
+    ]
+  },
+  {
+    id: 'outdoor_cafe', name: 'Sunny Garden Outdoor Café', short: 'Outdoor Café Canteen', floors: 1,
+    x: 680, y: 1460, w: 300, h: 170, roof: '#f59e0b', wall: '#fefce8', accent: '#b45309',
+    doorX: 830, doorY: 1630, icon: '🥗', isCanteen: true,
+    rooms: []
+  },
+  {
+    id: 'supermarket', name: 'Maple Creek Campus Supermarket', short: 'Campus Supermarket', floors: 1,
+    x: 3660, y: 2140, w: 340, h: 190, roof: '#0284c7', wall: '#f0f9ff', accent: '#0369a1',
+    doorX: 3830, doorY: 2330, icon: '🛒', isSupermarket: true,
+    rooms: []
+  },
+  {
+    id: 'dormitory', name: 'Maple Oak Student Dormitory', short: 'Student Dormitory (3F)', floors: 3,
+    x: 3680, y: 1480, w: 360, h: 230, roof: '#7c2d12', wall: '#fff7ed', accent: '#9a3412',
+    doorX: 3860, doorY: 1710, icon: '🏠', isDorm: true,
     rooms: []
   }
 ];
@@ -3205,6 +3314,7 @@ function openBuildingModal(b, activePeriod) {
       else if (rm.go === 'pe') navigate('pe', { sport: rm.sport });
       else if (rm.go === 'music') navigate('music', { tab: rm.tab });
       else if (rm.go === 'geo') navigate('geo', { tab: rm.tab || 'map' });
+      else if (rm.go === 'iq') navigate('iq', { tab: rm.tab || 'matrix' });
     });
     list.appendChild(btn);
   });
@@ -3216,7 +3326,7 @@ document.getElementById('btnCloseFloor').addEventListener('click', () => {
 });
 
 function renderHub(stage) {
-  const nextPeriod = STATE.schedule.find(p => !p.done);
+  const nextPeriod = getActiveGuidedPeriod();
   const allDone = !nextPeriod;
   const target = nextPeriod ? getTargetForPeriod(nextPeriod) : { x: 215, y: 635, label: 'Yellow School Bus 06 (Ride Home!)', spotId: 'school_bus' };
   const periodTimes = ['08:15 AM', '09:15 AM', '10:20 AM', '12:00 PM', '01:15 PM', '02:25 PM'];
@@ -3246,6 +3356,7 @@ function renderHub(stage) {
       <div class="world-controls-bar">
         <div class="world-ctrl-pills">
           <button class="world-pill-btn" id="btnSprintToggle">🏃 Run: OFF</button>
+          <button class="world-pill-btn" id="btnOnlineList">👥 Classmates (<span id="onlinePeerCount">4</span>)</button>
           ${allDone
             ? `<button class="world-pill-btn active" id="btnNextDay">🚌 Take School Bus Home</button>`
             : `<button class="world-pill-btn" id="btnStartNext">⚡ Fast-Travel to ${nextPeriod.name}</button>`
@@ -3269,7 +3380,25 @@ function renderHub(stage) {
   });
 
   const btnJump = stage.querySelector('#btnStartNext');
-  if (btnJump) btnJump.addEventListener('click', () => { SFX.bell(); launchPeriod(nextPeriod); });
+  if (btnJump) btnJump.addEventListener('click', () => {
+    SFX.bell();
+    // Fast-travel moves the student to the EXACT same campus destination as walking there!
+    if (target) {
+      CAMPUS_POS.x = target.x;
+      CAMPUS_POS.y = target.y + 12;
+      CAMPUS_POS.inBoat = false;
+      if (target.buildingId) {
+        const b = BUILDINGS.find(x => x.id === target.buildingId);
+        if (b) {
+          if (b.isCanteen) { openCanteenModal(); return; }
+          openBuildingModal(b, nextPeriod);
+          return;
+        }
+      }
+      if (target.spotId === 'school_bus') { openBusConclusionModal(); return; }
+    }
+    launchPeriod(nextPeriod);
+  });
 
   const btnNextDay = stage.querySelector('#btnNextDay');
   if (btnNextDay) btnNextDay.addEventListener('click', () => { SFX.bell(); openBusConclusionModal(); });
@@ -3301,6 +3430,8 @@ function renderHub(stage) {
   let joy = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0, mag: 0, moved: false };
   let cam = { x: CAMPUS_POS.x - vw() / (2 * getZoom()), y: CAMPUS_POS.y - vh() / (2 * getZoom()) };
   let stepPhase = 0, worldTime = 0, lastT = performance.now(), rafId = null;
+  // Natural Random Weather Gusts (Mostly calm & sunny; brief random breeze/leaves/sunbeam moments!)
+  let weather = { mode: 'calm', timer: 14, alpha: 0 };
   let dust = [], petals = [];
   let nearAction = null;
 
@@ -3340,6 +3471,16 @@ function renderHub(stage) {
     { a: 2.8, rx: 280, ry: 120, spd: -0.18 },
     { a: 4.5, rx: 120, ry: 60, spd: 0.28 }
   ];
+
+  const btnOnline = stage.querySelector('#btnOnlineList');
+  if (btnOnline) btnOnline.addEventListener('click', () => {
+    const plist = CampusSync.getPeers();
+    if (!plist.length) { toast('No other classmates on campus yet.'); return; }
+    // Open proximity chat with nearest online classmate!
+    plist.sort((a,b) => Math.hypot(a.x - CAMPUS_POS.x, a.y - CAMPUS_POS.y) - Math.hypot(b.x - CAMPUS_POS.x, b.y - CAMPUS_POS.y));
+    SFX.click();
+    openPeerChatModal(plist[0]);
+  });
 
   sprintBtn.addEventListener('click', () => {
     sprintToggle = !sprintToggle;
@@ -3407,6 +3548,8 @@ function renderHub(stage) {
     SFX.click();
     if (nearAction.type === 'building') {
       if (nearAction.building.isCanteen) openCanteenModal();
+      else if (nearAction.building.isSupermarket) { SFX.click(); navigate('shop'); }
+      else if (nearAction.building.isDorm) { SFX.fanfare(); toast('🏠 Rested in Maple Oak Student Dormitory! Reviewing your Report Card & Goals.'); navigate('report'); }
       else openBuildingModal(nearAction.building, nextPeriod);
     } else if (nearAction.type === 'peer') {
       openPeerChatModal(nearAction.peer);
@@ -3517,8 +3660,11 @@ function renderHub(stage) {
   function drawBuilding(b) {
     const flH = b.floors * 26;
     const topY = b.y - flH;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-    ctx.fillRect(b.x + 14, b.y + 14, b.w, b.h);
+    const dayF = Math.max(0, Math.min(1, ((STATE.gameMinutes || 480) - 480) / 480));
+    const shX = (dayF - 0.5) * 64;
+    const shY = 12 + Math.abs(dayF - 0.5) * 28;
+    ctx.fillStyle = `rgba(15, 23, 42, ${(0.14 + Math.abs(dayF - 0.5) * 0.12).toFixed(2)})`;
+    ctx.fillRect(b.x + shX, b.y + shY, b.w, b.h);
     ctx.fillStyle = b.wall;
     ctx.fillRect(b.x, topY + 40, b.w, b.h + flH - 40);
     ctx.strokeStyle = 'rgba(15,23,42,0.18)'; ctx.lineWidth = 2;
@@ -3578,9 +3724,14 @@ function renderHub(stage) {
   }
 
   function drawTree(t) {
-    ctx.fillStyle = 'rgba(15,23,42,0.14)';
-    ctx.beginPath(); ctx.ellipse(t.x + 6, t.y + 20, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+    const dayF = Math.max(0, Math.min(1, ((STATE.gameMinutes || 480) - 480) / 480));
+    const tShX = (dayF - 0.5) * 38;
+    const swayAmp = weather.mode === 'breeze' ? 5.2 * weather.alpha : 0.7;
+    const sway = Math.sin(worldTime * 2.4 + t.x * 0.02) * swayAmp;
+    ctx.fillStyle = 'rgba(15,23,42,0.16)';
+    ctx.beginPath(); ctx.ellipse(t.x + tShX, t.y + 20, 28 + Math.abs(tShX)*0.3, 11, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#78350f'; ctx.fillRect(t.x - 5, t.y - 6, 10, 26);
+    ctx.save(); ctx.translate(sway, 0);
     if (t.t === 'pine') {
       ctx.fillStyle = '#14532d';
       ctx.beginPath(); ctx.moveTo(t.x, t.y - 48); ctx.lineTo(t.x - 24, t.y - 6); ctx.lineTo(t.x + 24, t.y - 6); ctx.fill();
@@ -3599,6 +3750,7 @@ function renderHub(stage) {
       ctx.fillStyle = t.t === 'cherry' ? '#fbcfe8' : '#22c55e';
       ctx.beginPath(); ctx.arc(t.x - 8, t.y - 22, 16, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.restore();
   }
 
   function loop(now) {
@@ -3626,14 +3778,17 @@ function renderHub(stage) {
       else clickTarget = null;
     }
 
-    const baseSpd = (CAMPUS_POS.inBoat ? 245 : (isSprinting ? 360 : 230)) * speedScale;
+    const eqVeh = SHOP_ITEMS.find(x => x.id === (STATE.equippedVehicle || 'veh_none')) || { spd: 1, fly: false };
+    const vehMult = CAMPUS_POS.inBoat ? 1 : (eqVeh.spd || 1);
+    const isFlying = !CAMPUS_POS.inBoat && !!eqVeh.fly;
+    const baseSpd = (CAMPUS_POS.inBoat ? 245 : (isSprinting ? 350 : 230) * vehMult) * speedScale;
     if (moving) {
       if (dx !== 0) CAMPUS_POS.facing = dx > 0 ? 1 : -1;
       const nx = Math.max(40, Math.min(WORLD_W - 40, CAMPUS_POS.x + dx * baseSpd * dt));
       const ny = Math.max(60, Math.min(WORLD_H - 40, CAMPUS_POS.y + dy * baseSpd * dt));
-      const canMove = CAMPUS_POS.inBoat
+      const canMove = isFlying ? true : (CAMPUS_POS.inBoat
         ? isInLake(nx, ny, -16)
-        : (!collidesBuilding(nx, ny) && !isInLake(nx, ny, -8));
+        : (!collidesBuilding(nx, ny) && !isInLake(nx, ny, -8)));
 
       if (canMove) { CAMPUS_POS.x = nx; CAMPUS_POS.y = ny; }
       else {
@@ -3939,6 +4094,77 @@ function renderHub(stage) {
     ctx.fillStyle = '#334155'; ctx.font = '800 12px Inter, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('🏟️ CHEERING BLEACHERS', 2880, 672);
 
+    // =====================================================================
+    // US ELEMENTARY SCHOOL ZONES: FENCES, ZONE SIGNBOARDS, PERIMETER WALL & GRAND MAIN GATE!
+    // =====================================================================
+    // 1. Decorative White Campus Zone Fences separating Study, Dining, PE, Dormitory & Supermarket!
+    function drawZoneFence(x1, y1, x2, y2) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([4, 14]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    drawZoneFence(220, 710, 1650, 710);   // Main Study Area South Hedge/Fence
+    drawZoneFence(2290, 700, 2290, 1480); // PE & Athletics Complex West Fence
+    drawZoneFence(3580, 1420, 4240, 1420);// Dormitory Village North Fence
+    drawZoneFence(3580, 2060, 4240, 2060);// Campus Supermarket North Fence
+    drawZoneFence(610, 1420, 1520, 1420); // Dining & Canteen Plaza Fence
+
+    // 2. Crisp Campus Zone Signboard Banners!
+    const ZONE_LABELS = [
+      { x: 1180, y: 200,  txt: '📚 MAIN STUDY AREA (GRADES 1–6)', bg: '#1d4ed8' },
+      { x: 1050, y: 1412, txt: '🍽️ DINING & OUTDOOR CANTEEN PLAZA', bg: '#c2410c' },
+      { x: 2920, y: 225,  txt: '🏟️ PE & ATHLETICS COMPLEX', bg: '#b91c1c' },
+      { x: 3860, y: 1412, txt: '🏠 STUDENT DORMITORY VILLAGE', bg: '#7c2d12' },
+      { x: 3830, y: 2052, txt: '🛒 CAMPUS SUPERMARKET & STORE', bg: '#0369a1' },
+      { x: 760,  y: 1715, txt: '🌳 BLOSSOM PARK & NATURE RESERVE', bg: '#047857' }
+    ];
+    ZONE_LABELS.forEach(z => {
+      ctx.fillStyle = z.bg;
+      ctx.beginPath(); ctx.roundRect(z.x - 145, z.y - 14, 290, 26, 99); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '800 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(z.txt, z.x, z.y);
+    });
+
+    // 3. Outdoor Picnic Dining Tables & Umbrellas outside the Sunny Garden Café!
+    [[640,1540,'#f59e0b'],[640,1625,'#ec4899'],[1020,1540,'#06b6d4']].forEach(([ux,uy,uc]) => {
+      ctx.fillStyle = uc; ctx.beginPath(); ctx.arc(ux, uy, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = '13px sans-serif'; ctx.fillText('🥗', ux, uy + 1);
+    });
+
+    // 4. Entire Campus Brick & Stone Perimeter Wall + GRAND MAIN SCHOOL GATE (South-Center)!
+    ctx.fillStyle = '#991b1b'; // Red-brick perimeter wall
+    ctx.fillRect(0, 0, WORLD_W, 28);                   // North Wall
+    ctx.fillRect(0, 0, 28, WORLD_H);                   // West Wall
+    ctx.fillRect(WORLD_W - 28, 0, 28, WORLD_H);        // East Wall
+    ctx.fillRect(0, WORLD_H - 28, 1600, 28);           // South Wall (Left of Main Gate)
+    ctx.fillRect(1920, WORLD_H - 28, WORLD_W - 1920, 28); // South Wall (Right of Main Gate)
+    // Stone Wall Coping Trim
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, 24, WORLD_W, 6);
+    ctx.fillRect(0, WORLD_H - 34, 1600, 6);
+    ctx.fillRect(1920, WORLD_H - 34, WORLD_W - 1920, 6);
+
+    // Grand Main Entrance Road connecting South Gate into Central Spine
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(1690, 2580, 144, 420);
+
+    // Grand Arched Main School Gate (South Entrance: x=1760, y=2960)
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(1585, WORLD_H - 76, 36, 76); // Left Gate Pillar
+    ctx.fillRect(1899, WORLD_H - 76, 36, 76); // Right Gate Pillar
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(1603, WORLD_H - 80, 14, 0, Math.PI * 2); ctx.arc(1917, WORLD_H - 80, 14, 0, Math.PI * 2); ctx.fill();
+    // Grand Arch Sign over Main Gate
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath(); ctx.roundRect(1595, WORLD_H - 96, 330, 34, 12); ctx.fill();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🏫 MAPLE CREEK ELEMENTARY · MAIN GATE', 1760, WORLD_H - 79);
+
     // Yellow School Bus
     ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(140, 558, 145, 56, 10); ctx.fill();
     ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 3; ctx.stroke();
@@ -4097,18 +4323,48 @@ function renderHub(stage) {
       ctx.beginPath(); ctx.arc(clickTarget.x, clickTarget.y, 10 + Math.sin(worldTime * 8) * 3, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Draw Player
-    const bob = moving ? Math.abs(Math.sin(stepPhase)) * 5 : 0;
+    // Draw Player with Equipped Outfit/Dress & Rideable Vehicle (Bicycle, Scooter, Car, or Flying Helicopter!)
+    const eqOut = SHOP_ITEMS.find(x => x.id === (STATE.equippedOutfit || 'out_def')) || { ring: '#2563eb', badge: '' };
+    const eqV = SHOP_ITEMS.find(x => x.id === (STATE.equippedVehicle || 'veh_none')) || { id: 'veh_none', fly: false };
+    const hoverLift = (!CAMPUS_POS.inBoat && eqV.fly) ? (22 + Math.sin(worldTime * 6) * 4) : 0;
+    const bob = (moving && !eqV.fly) ? Math.abs(Math.sin(stepPhase)) * 5 : hoverLift;
+
     if (CAMPUS_POS.inBoat) {
       ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(CAMPUS_POS.x, CAMPUS_POS.y + 6, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.stroke();
     } else {
-      ctx.fillStyle = 'rgba(15,23,42,0.22)'; ctx.beginPath(); ctx.ellipse(CAMPUS_POS.x, CAMPUS_POS.y + 16, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(15,23,42,0.24)';
+      ctx.beginPath(); ctx.ellipse(CAMPUS_POS.x + (hoverLift * 0.4), CAMPUS_POS.y + 18, eqV.fly ? 24 : 16, eqV.fly ? 10 : 7, 0, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(CAMPUS_POS.x, CAMPUS_POS.y - bob, 19, 0, Math.PI * 2); ctx.fill();
+
+    if (!CAMPUS_POS.inBoat && eqV.id !== 'veh_none') {
+      if (eqV.id === 'veh_car') {
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(CAMPUS_POS.x - 28, CAMPUS_POS.y - 10 - bob, 56, 24, 10); ctx.fill();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5; ctx.stroke();
+      } else if (eqV.id === 'veh_heli') {
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(CAMPUS_POS.x, CAMPUS_POS.y - bob, 30, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+        const rot = worldTime * 22;
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(CAMPUS_POS.x - Math.cos(rot)*38, CAMPUS_POS.y - bob - 22 - Math.sin(rot)*10);
+        ctx.lineTo(CAMPUS_POS.x + Math.cos(rot)*38, CAMPUS_POS.y - bob - 22 + Math.sin(rot)*10);
+        ctx.stroke();
+      } else {
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(eqV.icon, CAMPUS_POS.x - CAMPUS_POS.facing * 12, CAMPUS_POS.y + 10 - bob);
+      }
+    }
+
+    ctx.fillStyle = eqOut.ring || '#2563eb';
+    ctx.beginPath(); ctx.arc(CAMPUS_POS.x, CAMPUS_POS.y - bob, 19, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
     ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(STATE.avatar, CAMPUS_POS.x, CAMPUS_POS.y - bob + 1);
+    if (eqOut.badge) {
+      ctx.font = '15px sans-serif';
+      ctx.fillText(eqOut.badge, CAMPUS_POS.x + 15, CAMPUS_POS.y - 16 - bob);
+    }
     ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.beginPath(); ctx.roundRect(CAMPUS_POS.x - 36, CAMPUS_POS.y - 42 - bob, 72, 18, 6); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = '800 11px Inter, sans-serif';
     ctx.fillText(STATE.name, CAMPUS_POS.x, CAMPUS_POS.y - 33 - bob);
@@ -4129,12 +4385,58 @@ function renderHub(stage) {
 
     ctx.restore();
 
-    // Golden Afternoon Sky Tint
+    // Dynamic Sunrise -> Midday Sunshine -> Golden Sunset Lighting + Wind Streaks & Drifting Leaves!
     const gm = STATE.gameMinutes || 480;
-    if (gm > 810) {
-      const a = Math.min(0.22, ((gm - 810) / 150) * 0.22);
-      ctx.fillStyle = `rgba(251, 146, 60, ${a.toFixed(3)})`;
+    if (gm < 570) {
+      const a = ((570 - gm) / 90) * 0.16;
+      ctx.fillStyle = `rgba(253, 186, 116, ${a.toFixed(3)})`;
       ctx.fillRect(0, 0, w, h);
+    } else if (gm > 800) {
+      const a = Math.min(0.26, ((gm - 800) / 160) * 0.26);
+      ctx.fillStyle = `rgba(234, 88, 12, ${a.toFixed(3)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+    // Natural Random Weather Cycle: Calm most of the day, occasional random Sunbeams, Breeze, or Drifting Leaves!
+    weather.timer -= dt;
+    if (weather.timer <= 0) {
+      if (weather.mode === 'calm') {
+        weather.mode = ['breeze', 'leaves', 'sunbeams'][Math.floor(Math.random() * 3)];
+        weather.timer = 10 + Math.random() * 6; // 10–16s scenic gust
+      } else {
+        weather.mode = 'calm';
+        weather.timer = 20 + Math.random() * 18; // 20–38s peaceful calm
+      }
+    }
+    const targetAlpha = weather.mode === 'calm' ? 0 : 1;
+    weather.alpha += (targetAlpha - weather.alpha) * Math.min(1, dt * 1.5);
+
+    if (weather.alpha > 0.02) {
+      ctx.save();
+      if (weather.mode === 'sunbeams') {
+        ctx.globalAlpha = 0.09 * weather.alpha;
+        ctx.fillStyle = '#fef9c3';
+        for (let bi = 0; bi < 3; bi++) {
+          const bx = ((worldTime * 18 + bi * 320) % (w + 260)) - 130;
+          ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + 90, 0); ctx.lineTo(bx - 60, h); ctx.lineTo(bx - 150, h); ctx.closePath(); ctx.fill();
+        }
+      } else if (weather.mode === 'breeze') {
+        ctx.globalAlpha = 0.28 * weather.alpha;
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        for (let wi = 0; wi < 5; wi++) {
+          const wx = ((worldTime * (135 + wi * 25) + wi * 230) % (w + 180)) - 90;
+          const wy = ((wi * 113 + Math.sin(worldTime * 2 + wi) * 28) % h);
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 32, wy - 8, wx + 64, wy); ctx.stroke();
+        }
+      } else if (weather.mode === 'leaves') {
+        ctx.globalAlpha = 0.85 * weather.alpha;
+        for (let li = 0; li < 12; li++) {
+          const lx = ((worldTime * (52 + (li % 4) * 14) + li * 173) % (w + 60)) - 30;
+          const ly = ((worldTime * (22 + (li % 3) * 8) + li * 97 + Math.sin(worldTime * 3 + li) * 24) % (h + 40)) - 20;
+          ctx.fillStyle = li % 3 === 0 ? '#f472b6' : li % 3 === 1 ? '#fb923c' : '#4ade80';
+          ctx.beginPath(); ctx.ellipse(lx, ly, 5, 3, worldTime * 2 + li, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
     }
 
     // Draw Translucent Virtual Screen-Touch Joystick when dragging!
@@ -4796,27 +5098,42 @@ function renderPEView(stage, sport) {
         }
 
         // Spawn Enemies or Boss!
-        if (!boss && score >= wave * 150) {
+        if (!boss && score >= wave * 160) {
           const bNames = ['Commander Stormwing','Admiral Ironclaw','Captain Thunderhawk','General Supernova'];
-          const bLines = ['Prepare for turbulence!','Dodge my plasma volley!','You cannot outfly me!','Maximum thrusters engaged!'];
+          const bLines = ['Prepare for turbulence!','Dodge my plasma volley!','Escort fleet, surround the pilot!','Maximum thrusters engaged!'];
           const bName = bNames[(wave - 1) % bNames.length];
           const bLine = bLines[(wave - 1) % bLines.length];
-          boss = { name: bName, line: bLine, x: w * 0.5, y: 76, vx: 135 + wave * 28, hp: 38 + wave * 24, maxHp: 38 + wave * 24, fireT: Math.max(0.38, 0.78 - wave * 0.08) };
+          boss = { name: bName, line: bLine, x: w * 0.5, y: 76, vx: 145 + wave * 32, hp: 48 + wave * 34, maxHp: 48 + wave * 34, fireT: Math.max(0.32, 0.72 - wave * 0.08) };
+          // Spawn Boss Escort Squadron (grows huge on higher waves!)
+          const escorts = Math.min(6, 1 + wave);
+          for (let ei = 0; ei < escorts; ei++) {
+            enemies.push({
+              x: 50 + (ei / Math.max(1, escorts - 1)) * (w - 100), y: -20 - ei * 18,
+              vx: (ei % 2 === 0 ? 1 : -1) * (80 + wave * 18), vy: 95 + wave * 14,
+              hp: 2 + wave, r: 20, heavy: true, line: ei === 0 ? 'Protect the Boss!' : '', fireT: 0.85
+            });
+          }
           VoiceSpeech.speak(`${bName}: ${bLine}`, 'en-GB');
-          toast(`🚨 BOSS: ${bName} — "${bLine}"`);
+          toast(`🚨 WAVE ${wave} BOSS FLEET: ${bName} + ${escorts} Escorts!`);
         } else if (!boss) {
           spawnT -= dt;
           if (spawnT <= 0) {
-            spawnT = Math.max(0.2, 0.62 - wave * 0.09);
-            const isHeavy = Math.random() < Math.min(0.55, 0.25 + wave * 0.08);
-            const eLines = ['Watch out!','Incoming!','Too slow!','Target locked!','Fast flank!'];
-            enemies.push({
-              x: 34 + Math.random() * (w - 68), y: -24,
-              vx: (Math.random() - 0.5) * (110 + wave * 25), vy: (isHeavy ? 105 : 168) + wave * 22,
-              hp: isHeavy ? (3 + wave) : (wave >= 3 ? 2 : 1), r: isHeavy ? 22 : 15, heavy: isHeavy,
-              line: Math.random() < 0.3 ? eLines[Math.floor(Math.random()*eLines.length)] : '',
-              fireT: Math.max(0.5, 1.15 - wave * 0.12)
-            });
+            spawnT = Math.max(0.24, 0.68 - wave * 0.08);
+            // Spawn escalating multi-fighter formations (1 -> 5 planes at once!)
+            const squadSize = Math.min(5, 1 + Math.floor(wave * 0.85));
+            const baseX = 70 + Math.random() * Math.max(120, w - 140);
+            const eLines = ['Watch out!','Formation attack!','Target locked!','Fast flank!','Squadron dive!'];
+            for (let si = 0; si < squadSize; si++) {
+              const isHeavy = Math.random() < Math.min(0.6, 0.22 + wave * 0.09);
+              const ox = (si - (squadSize - 1) / 2) * 44;
+              enemies.push({
+                x: Math.max(28, Math.min(w - 28, baseX + ox)), y: -24 - Math.abs(ox) * 0.45,
+                vx: (Math.random() - 0.5) * (100 + wave * 26), vy: (isHeavy ? 105 : 165) + wave * 22,
+                hp: isHeavy ? (3 + wave) : (wave >= 3 ? 2 : 1), r: isHeavy ? 22 : 15, heavy: isHeavy,
+                line: (si === 0 && Math.random() < 0.38) ? eLines[Math.floor(Math.random()*eLines.length)] : '',
+                fireT: Math.max(0.45, 1.15 - wave * 0.12)
+              });
+            }
           }
         }
 
@@ -4993,7 +5310,7 @@ function renderPEView(stage, sport) {
     }
 
     function startWave(wn) {
-      wave = wn; spawnLeft = 7 + wn * 4; spawnT = 0.4;
+      wave = wn; spawnLeft = 10 + wn * 6; spawnT = Math.max(0.18, 0.48 - wn * 0.03);
       const tdTaunts = [
         'Scout Squad: March toward the gate!',
         'Frost Alert: Swift stealth drones approaching!',
@@ -5097,8 +5414,9 @@ function renderPEView(stage, sport) {
         if (spawnLeft > 0) {
           spawnT -= dt;
           if (spawnT <= 0) {
-            spawnLeft--; spawnT = Math.max(0.45, 1.05 - wave * 0.1);
-            const bossDrone = (spawnLeft === 0 && wave >= 3);
+            spawnLeft--; spawnT = Math.max(0.22, 0.88 - wave * 0.075);
+            const bossCount = wave >= 7 ? 3 : wave >= 4 ? 2 : (wave >= 2 ? 1 : 0);
+            const bossDrone = (bossCount > 0 && spawnLeft < bossCount);
             const isFast = !bossDrone && wave >= 2 && Math.random() < 0.3;
             const isArmored = !bossDrone && !isFast && wave >= 2 && Math.random() < 0.35;
             const hpVal = bossDrone ? 170 + wave * 65 : isArmored ? 65 + wave * 28 : isFast ? 24 + wave * 12 : 34 + wave * 18;
@@ -5110,7 +5428,7 @@ function renderPEView(stage, sport) {
             });
           }
         } else if (enemies.length === 0) {
-          if (wave >= 8) endTD(true);
+          if (wave >= 10) endTD(true);
           else { gold += 35; SFX.correct(); toast(`✨ Wave ${wave} cleared! +$35 bonus!`); startWave(wave + 1); }
         }
 
@@ -5150,7 +5468,7 @@ function renderPEView(stage, sport) {
           if (!en.dead && en.hp <= 0) { en.dead = true; gold += en.boss ? 45 : 14; score += en.boss ? 80 : 20; SFX.swish(); }
         });
         enemies = enemies.filter(en => !en.dead);
-        hudLeft.textContent = `🏰 Wave ${wave}/8 · 💰 $${gold} · Score ${score}`;
+        hudLeft.textContent = `🏰 Wave ${wave}/10 · 💰 $${gold} · Score ${score}`;
         hudRight.textContent = `❤️ ${lives}`;
       }
 
@@ -5775,7 +6093,7 @@ const INSTRUMENTS_MUSEUM = [
 ];
 
 function renderMusicView(stage, tab) {
-  if (!['museum','theory','puzzles'].includes(tab)) tab = 'museum';
+  if (!['museum','history','theory','puzzles'].includes(tab)) tab = 'museum';
   stage.innerHTML = `
     <div class="card">
       <div class="class-header">
@@ -5784,9 +6102,10 @@ function renderMusicView(stage, tab) {
           <h2 style="margin:0; font-size:20px;">🎵 Ms. Harmony's Music & Instrument Hall</h2>
         </div>
         <div class="mode-tabs">
-          <button class="btn btn-sm ${tab==='museum'?'btn-primary':'btn-soft'}" data-tab="museum">🎺 Instrument Museum</button>
-          <button class="btn btn-sm ${tab==='theory'?'btn-purple':'btn-soft'}" data-tab="theory">🎼 Music Theory & Ear Lab</button>
-          <button class="btn btn-sm ${tab==='puzzles'?'btn-accent':'btn-soft'}" data-tab="puzzles">🧠 Music Knowledge Quiz</button>
+          <button class="btn btn-sm ${tab==='museum'?'btn-primary':'btn-soft'}" data-tab="museum">🎺 Instruments</button>
+          <button class="btn btn-sm ${tab==='history'?'btn-success':'btn-soft'}" data-tab="history">🌍 History & Modern</button>
+          <button class="btn btn-sm ${tab==='theory'?'btn-purple':'btn-soft'}" data-tab="theory">🎼 Theory & Ear Lab</button>
+          <button class="btn btn-sm ${tab==='puzzles'?'btn-accent':'btn-soft'}" data-tab="puzzles">🧠 Music Quiz</button>
         </div>
       </div>
       <div id="musicBody"></div>
@@ -5847,7 +6166,71 @@ function renderMusicView(stage, tab) {
     });
   }
 
-  // ---------- TAB 2: INTERACTIVE MUSIC THEORY & EAR-TRAINING LAB ----------
+  // ---------- TAB 1B: MUSIC HISTORY & MODERN MUSIC + LIVE ONLINE SYNC ----------
+  else if (tab === 'history') {
+    const ERAS = [
+      { era: 'Baroque Era (1600–1750)', zh: '巴洛克时期', icon: '🎻', notes: [60,64,67,72,67,64], inst: 'piano',
+        info: 'Birth of the modern orchestra, opera, and harpsichord/violin concertos! Masters: J.S. Bach & Antonio Vivaldi.' },
+      { era: 'Classical Era (1750–1820)', zh: '古典主义时期', icon: '🎹', notes: [60,62,64,65,67,64,60], inst: 'piano',
+        info: 'Clean, balanced melodies, symphonies, and the rise of the piano! Masters: Mozart, Haydn & Beethoven.' },
+      { era: 'Romantic Era (1820–1900)', zh: '浪漫主义时期', icon: '🎼', notes: [60,63,67,70,72,70,67], inst: 'piano',
+        info: 'Big emotional storytelling, huge brass sections, and expressive ballet & piano music! Masters: Chopin & Tchaikovsky.' },
+      { era: 'Jazz & Blues (1900s–Now)', zh: '爵士与蓝调', icon: '🎷', notes: [60,63,65,66,67,70,72], inst: 'synth',
+        info: 'Born in New Orleans, USA! Famous for swing rhythms, improvisation, saxophones, and trumpets.' },
+      { era: 'Rock, Pop & Hip-Hop (1950s–Now)', zh: '摇滚、流行与嘻哈', icon: '🎸', notes: [57,60,62,64,67,69], inst: 'synth',
+        info: 'Electric guitars, catchy vocal hooks, strong backbeats, and creative lyrical storytelling shaped modern culture!' },
+      { era: 'Electronic, Synth & Film Scores', zh: '电子音乐与电影配乐', icon: '🎛️', notes: [60,67,72,74,76,79], inst: 'marimba',
+        info: 'Modern composers blend digital synthesizers (DAWs) with live symphony orchestras to score movies and video games!' }
+    ];
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <p style="margin:0; font-size:13.5px; color:var(--muted);">Explore how music evolved from Baroque orchestras to Jazz, Pop, and Electronic soundtracks — tap any era to hear its signature musical vibe!</p>
+        <button class="btn btn-primary btn-sm" id="btnFetchMusicOnline">🌐 Load Fresh Online Music Trivia</button>
+      </div>
+      <div class="theory-grid" id="musicErasGrid"></div>
+      <div id="onlineMusicFeed" class="geo-info-panel hidden"></div>
+    `;
+    const grid = body.querySelector('#musicErasGrid');
+    ERAS.forEach(e => {
+      const card = document.createElement('div');
+      card.className = 'theory-card';
+      card.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:26px;">${e.icon}</span>
+          <span class="inst-fam">${e.zh}</span>
+        </div>
+        <div style="font-weight:900; font-size:15px;">${e.era}</div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.45;">${e.info}</div>
+        <button class="btn btn-sm btn-soft" style="margin-top:6px; min-height:34px;">🔊 Hear Musical Style</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        e.notes.forEach((m, i) => SFX.playNote(m, 0.34, e.inst, i * 0.16));
+        VoiceSpeech.speak(`${e.era}. ${e.info}`, 'en-GB');
+        markPeriodDone('music'); addRewards(5, 2);
+      });
+      grid.appendChild(card);
+    });
+
+    body.querySelector('#btnFetchMusicOnline').addEventListener('click', async () => {
+      const feed = body.querySelector('#onlineMusicFeed');
+      feed.classList.remove('hidden');
+      feed.innerHTML = '🌐 Connecting to Open Trivia Music Database...';
+      try {
+        const resp = await fetch('https://opentdb.com/api.php?amount=5&category=12&difficulty=easy&type=multiple');
+        if (!resp.ok) throw new Error('offline');
+        const data = await resp.json();
+        const t = document.createElement('textarea');
+        const dec = s => { t.innerHTML = s; return t.value; };
+        feed.innerHTML = '<strong>🌐 Live Internet Music Knowledge (Added to your Music Quiz!):</strong><ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">' +
+          data.results.map(r => `<li>${dec(r.question)} — <strong>${dec(r.correct_answer)}</strong></li>`).join('') + '</ul>';
+        await QuestionBank.syncOnline(true);
+      } catch (err) {
+        feed.innerHTML = '📡 <strong>Offline Music Spotlight:</strong> Did you know modern pop songs typically use 4-chord progressions (like C–G–Am–F) invented during the Classical era, while synthesizers generate sound using mathematical sine, square, and triangle waves — the exact Web Audio waves powering this studio!';
+      }
+    });
+  }
+
+    // ---------- TAB 2: INTERACTIVE MUSIC THEORY & EAR-TRAINING LAB ----------
   else if (tab === 'theory') {
     let earAns = '', earDone = false;
     body.innerHTML = `
@@ -6120,9 +6503,40 @@ function renderGeoView(stage, tab) {
   stage.querySelector('#geoModeExplore').addEventListener('click', () => { VoiceSpeech.stop(); navigate('geo', { tab: 'map' }); });
   stage.querySelector('#geoModeFind').addEventListener('click', () => { VoiceSpeech.stop(); navigate('geo', { tab: 'find' }); });
 
+  const GEO_CHALLENGES = [
+    { id:'na', quiz:'Tap the continent home to the United States, Canada, and the Grand Canyon!' },
+    { id:'na', quiz:'Tap the continent where the Rocky Mountains and Mississippi River are located!' },
+    { id:'na', quiz:'Tap the continent where the Great Lakes and Statue of Liberty sit!' },
+    { id:'sa', quiz:'Tap the continent home to the Amazon Rainforest — Earth’s largest rainforest!' },
+    { id:'sa', quiz:'Tap the continent where the Andes Mountains and Machu Picchu (Peru) rise!' },
+    { id:'sa', quiz:'Tap the continent where Brazil, Argentina, and Chile are located!' },
+    { id:'eu', quiz:'Tap the continent where the ancient Olympic Games began in Greece!' },
+    { id:'eu', quiz:'Tap the continent home to France (Paris), Italy (Rome), and the UK (London)!' },
+    { id:'eu', quiz:'Tap the continent where the Alps Mountains and the Colosseum stand!' },
+    { id:'af', quiz:'Tap the continent home to the Sahara — the world’s largest hot desert!' },
+    { id:'af', quiz:'Tap the continent where Egypt’s Great Pyramids and the Nile River are located!' },
+    { id:'af', quiz:'Tap the continent famous for Mount Kilimanjaro and African savanna wildlife!' },
+    { id:'as', quiz:'Tap Earth’s LARGEST continent, home to Mount Everest and the Great Wall of China!' },
+    { id:'as', quiz:'Tap the continent where Japan (Tokyo), India (New Delhi), and Singapore are located!' },
+    { id:'as', quiz:'Tap the continent where the ancient Silk Road began!' },
+    { id:'au', quiz:'Tap the island continent famous for kangaroos, koalas, and the Great Barrier Reef!' },
+    { id:'au', quiz:'Tap the continent that is BOTH a single country and a continent (Capital: Canberra)!' },
+    { id:'an', quiz:'Tap the icy continent at the South Pole where emperor penguins live!' },
+    { id:'an', quiz:'Tap the coldest and windiest continent on Earth, dedicated to science research!' },
+    { id:'pac', quiz:'Tap the LARGEST and deepest ocean on Earth, covering one-third of the planet!' },
+    { id:'pac', quiz:'Tap the ocean where Hawaii’s volcanic islands and the Mariana Trench lie!' },
+    { id:'atl', quiz:'Tap the ocean separating North & South America from Europe and Africa!' },
+    { id:'atl', quiz:'Tap the ocean that the Mayflower crossed in 1620 to reach North America!' },
+    { id:'ind', quiz:'Tap the warm ocean located south of Asia between Africa and Australia!' }
+  ];
+  let geoDeck = [];
+
   function nextFindChallenge() {
-    challengeTarget = WORLD_MAP_SPOTS[Math.floor(Math.random() * WORLD_MAP_SPOTS.length)];
-    promptBar.innerHTML = `📍 <strong>Challenge (Score ${score}):</strong> ${challengeTarget.quiz} <button class="btn btn-sm btn-soft" id="btnReadGeo" style="min-height:28px; padding:2px 8px; font-size:11px; margin-left:8px;">🔊 Read</button>`;
+    if (!geoDeck.length) geoDeck = GEO_CHALLENGES.slice().sort(() => Math.random() - 0.5);
+    const ch = geoDeck.pop();
+    const baseSpot = WORLD_MAP_SPOTS.find(s => s.id === ch.id);
+    challengeTarget = { ...baseSpot, quiz: ch.quiz };
+    promptBar.innerHTML = `📍 <strong>Challenge (Score ${score} · ${geoDeck.length + 1} left in deck):</strong> ${challengeTarget.quiz} <button class="btn btn-sm btn-soft" id="btnReadGeo" style="min-height:28px; padding:2px 8px; font-size:11px; margin-left:8px;">🔊 Read</button>`;
     promptBar.querySelector('#btnReadGeo').addEventListener('click', () => VoiceSpeech.speak(challengeTarget.quiz, 'en-US'));
     VoiceSpeech.speak(challengeTarget.quiz, 'en-US');
   }
@@ -6158,6 +6572,315 @@ function renderGeoView(stage, tab) {
   });
 
   cleanupActive = () => { VoiceSpeech.stop(); };
+}
+
+/* ==========================================================================
+   8C. 🧠 IQ & VISUAL FIGURE PUZZLE PAVILION (PATTERN MATRIX, SPATIAL CUBES,
+       AND VISUAL NUMBER PYRAMID — INFINITE PROCEDURAL SVG PUZZLES!)
+   ========================================================================== */
+function renderIQView(stage, tab = 'matrix', diff = 'normal') {
+  if (!['matrix','spatial','sequence','analogy'].includes(tab)) tab = 'matrix';
+  if (!['easy','normal','hard'].includes(diff)) diff = 'normal';
+  let score = 0, solvedCnt = 0, answered = false, cur = null;
+
+  stage.innerHTML = `
+    <div class="card">
+      <div class="class-header">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" id="btnBackHub">← Campus</button>
+          <h2 style="margin:0; font-size:20px;">🧠 Mensa-Style IQ Intelligence Center</h2>
+        </div>
+        <div class="mode-tabs">
+          <button class="btn btn-sm ${tab==='matrix'?'btn-primary':'btn-soft'}" data-iq="matrix">🔷 Raven's Matrix</button>
+          <button class="btn btn-sm ${tab==='spatial'?'btn-purple':'btn-soft'}" data-iq="spatial">🔄 Spatial Logic</button>
+          <button class="btn btn-sm ${tab==='sequence'?'btn-accent':'btn-soft'}" data-iq="sequence">🔢 Number Series</button>
+          <button class="btn btn-sm ${tab==='analogy'?'btn-success':'btn-soft'}" data-iq="analogy">🧩 Odd-One-Out</button>
+        </div>
+      </div>
+
+      <div class="diff-bar">
+        <span style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Difficulty Level:</span>
+        <button class="btn btn-sm ${diff==='easy'?'btn-success':'btn-soft'}" data-diff="easy" style="min-height:34px; padding:4px 12px;">🟢 Easy (Junior)</button>
+        <button class="btn btn-sm ${diff==='normal'?'btn-accent':'btn-soft'}" data-diff="normal" style="min-height:34px; padding:4px 12px;">🟡 Normal (Standard)</button>
+        <button class="btn btn-sm ${diff==='hard'?'btn-purple':'btn-soft'}" data-diff="hard" style="min-height:34px; padding:4px 12px;">🔴 Hard (Mensa Pro)</button>
+        <span style="margin-left:auto; font-size:13px; font-weight:800; color:var(--primary);" id="iqEstBadge">IQ Practice Rating: 105</span>
+      </div>
+
+      <div class="chalkboard">
+        <div class="chalk-meta">
+          <span id="iqTopic">🧠 Mensa Intelligence Test</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn btn-sm btn-soft" id="btnReadIq" style="min-height:30px; padding:4px 10px; font-size:12px;">🔊 Read</button>
+            <span id="iqScore">Score: 0</span>
+          </div>
+        </div>
+        <div class="question-text" id="iqPrompt" style="font-size:18px; min-height:34px;"></div>
+        <div class="diagram-stage" id="iqSvgStage" style="min-height:190px;"></div>
+        <div class="options-grid" id="iqOpts"></div>
+        <div class="explain-box hidden" id="iqExplain">
+          <div id="iqExplainText"></div>
+          <button class="btn btn-accent btn-sm" id="btnIqNext">Next Mensa Puzzle →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  stage.querySelector('#btnBackHub').addEventListener('click', () => { VoiceSpeech.stop(); navigate('hub'); });
+  stage.querySelectorAll('[data-iq]').forEach(b => b.addEventListener('click', () => { VoiceSpeech.stop(); renderIQView(stage, b.dataset.iq, diff); }));
+  stage.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => { VoiceSpeech.stop(); renderIQView(stage, tab, b.dataset.diff); }));
+  stage.querySelector('#btnReadIq').addEventListener('click', () => { if (cur) VoiceSpeech.speak(cur.q, 'en-US'); });
+
+  const iqPrompt = stage.querySelector('#iqPrompt');
+  const iqSvgStage = stage.querySelector('#iqSvgStage');
+  const iqOpts = stage.querySelector('#iqOpts');
+  const iqExplain = stage.querySelector('#iqExplain');
+  const iqExplainText = stage.querySelector('#iqExplainText');
+  const iqScore = stage.querySelector('#iqScore');
+  const iqEstBadge = stage.querySelector('#iqEstBadge');
+
+  // Helper: Draw a clean Mensa geometric glyph inside an SVG cell
+  function drawGlyph(shape, color, rotDeg, filled, dots, cx = 30, cy = 30, size = 16) {
+    const fill = filled ? color : 'none';
+    const sw = filled ? 2 : 3.2;
+    let body = '';
+    if (shape === 'circle') body = `<circle cx="${cx}" cy="${cy}" r="${size}" fill="${fill}" stroke="${color}" stroke-width="${sw}"/>`;
+    else if (shape === 'square') body = `<rect x="${cx-size}" y="${cy-size}" width="${size*2}" height="${size*2}" fill="${fill}" stroke="${color}" stroke-width="${sw}"/>`;
+    else if (shape === 'triangle') body = `<polygon points="${cx},${cy-size} ${cx+size},${cy+size} ${cx-size},${cy+size}" fill="${fill}" stroke="${color}" stroke-width="${sw}"/>`;
+    else if (shape === 'arrow') body = `<path d="M${cx},${cy-size} L${cx+size*0.85},${cy+2} L${cx+size*0.32},${cy+2} L${cx+size*0.32},${cy+size} L${cx-size*0.32},${cy+size} L${cx-size*0.32},${cy+2} L${cx-size*0.85},${cy+2} Z" fill="${fill}" stroke="${color}" stroke-width="${sw}"/>`;
+    else body = `<polygon points="${cx},${cy-size} ${cx+size},${cy} ${cx},${cy+size} ${cx-size},${cy}" fill="${fill}" stroke="${color}" stroke-width="${sw}"/>`;
+
+    let dotSvg = '';
+    for (let d = 0; d < dots; d++) {
+      const dx = cx + (d - (dots - 1) / 2) * 8;
+      dotSvg += `<circle cx="${dx}" cy="${cy + size + 7}" r="2.6" fill="#fde047"/>`;
+    }
+    return `<g transform="rotate(${rotDeg} ${cx} ${cy})">${body}</g>${dotSvg}`;
+  }
+
+  // ---- CATEGORY 1: RAVEN'S PROGRESSIVE MATRIX (3x3 VISUAL SVG GRID + 4 SVG OPTIONS!) ----
+  function makeMensaMatrix() {
+    const shapes = ['triangle', 'square', 'circle', 'diamond', 'arrow'];
+    const colors = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6'];
+    const rowShapes = shapes.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const colColors = colors.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+
+    // Easy: shape per row, color per col; Normal: adds 90° rotation per col; Hard: cyclic shape shift + rotation + fill toggle!
+    function cellSpec(r, c) {
+      if (diff === 'easy') {
+        return { shape: rowShapes[r], color: colColors[c], rot: 0, filled: true, dots: 0 };
+      } else if (diff === 'normal') {
+        return { shape: 'arrow', color: colColors[r], rot: ((r + c) * 90) % 360, filled: c !== 1, dots: c + 1 };
+      } else {
+        // Hard Mensa Dual-Rule Matrix: Latin-square shape + 90° progressive rotation + alternating fill + dot sum!
+        return { shape: rowShapes[(r + c) % 3], color: colColors[(r + 2 * c) % 3], rot: (c * 90 + r * 90) % 360, filled: (r + c) % 2 === 0, dots: (r + c) % 3 + 1 };
+      }
+    }
+
+    let cells = '';
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const x = 44 + c * 66, y = 8 + r * 58;
+        const isQ = (r === 2 && c === 2);
+        cells += `<rect x="${x}" y="${y}" width="58" height="52" rx="8" fill="${isQ?'rgba(251,191,36,0.2)':'rgba(255,255,255,0.08)'}" stroke="${isQ?'#fde047':'#94a3b8'}" stroke-width="2"/>`;
+        if (isQ) {
+          cells += `<text x="${x+29}" y="${y+34}" fill="#fde047" font-size="24" font-weight="900" text-anchor="middle">?</text>`;
+        } else {
+          const sp = cellSpec(r, c);
+          cells += drawGlyph(sp.shape, sp.color, sp.rot, sp.filled, sp.dots, x + 29, y + 23, 13);
+        }
+      }
+    }
+    const ansSpec = cellSpec(2, 2);
+    const distractors = [
+      { ...ansSpec, rot: (ansSpec.rot + 90) % 360, filled: !ansSpec.filled },
+      { ...ansSpec, shape: rowShapes[(rowShapes.indexOf(ansSpec.shape) + 1) % 3], dots: (ansSpec.dots % 3) + 1 },
+      { ...ansSpec, color: colColors[(colColors.indexOf(ansSpec.color) + 1) % 3], rot: (ansSpec.rot + 180) % 360 }
+    ];
+    const allSpecs = [ansSpec, ...distractors].map((sp, i) => ({
+      isAns: i === 0,
+      label: `${sp.shape} (${sp.rot}°)`,
+      optSvg: `<svg viewBox="0 0 60 60">${drawGlyph(sp.shape, sp.color, sp.rot, sp.filled, sp.dots, 30, 26, 15)}</svg>`
+    })).sort(() => Math.random() - 0.5);
+
+    const ruleHint = diff === 'easy'
+      ? 'Each row uses one shape and each column uses one color!'
+      : diff === 'normal'
+        ? 'Each step right or down rotates the arrow by 90° and increases the yellow dots!'
+        : 'Hard Mensa Rule: Every row & column contains all 3 shapes & colors once, rotating 90° and alternating solid/outline fill!';
+
+    return {
+      topic: `🔷 Raven's Matrix · ${diff.toUpperCase()}`,
+      q: 'Mensa Visual Matrix: Which graphic tile completes the 3×3 logical pattern?',
+      qZh: '门萨图形推理矩阵：哪一个图形块能正确补全 3×3 规律矩阵中的问号 "?"？',
+      svg: `<svg viewBox="0 0 280 185" width="280" height="185">${cells}</svg>`,
+      opts: allSpecs.map(x => x.label),
+      optSvgs: allSpecs.map(x => x.optSvg),
+      a: allSpecs.findIndex(x => x.isAns),
+      explain: ruleHint,
+      kw: ['Matrix: 矩阵','Rotation: 旋转','Pattern: 规律']
+    };
+  }
+
+  // ---- CATEGORY 2: SPATIAL ROTATION & 3D CUBE INTELLIGENCE ----
+  function makeSpatialIQ() {
+    const baseCols = diff === 'easy' ? 2 : diff === 'normal' ? 3 : 4;
+    const baseRows = diff === 'easy' ? 2 : 2 + Math.floor(Math.random() * 2);
+    const layer2 = 1 + Math.floor(Math.random() * (baseCols * baseRows - 1));
+    const layer3 = diff === 'hard' ? (1 + Math.floor(Math.random() * Math.min(3, layer2))) : 0;
+    const ans = baseCols * baseRows + layer2 + layer3;
+    const drawCube = (cx, cy, cTop, cSide) => `
+      <polygon points="${cx},${cy} ${cx+16},${cy-9} ${cx+32},${cy} ${cx+16},${cy+9}" fill="${cTop}" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="${cx},${cy} ${cx+16},${cy+9} ${cx+16},${cy+27} ${cx},${cy+18}" fill="${cSide}" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="${cx+16},${cy+9} ${cx+32},${cy} ${cx+32},${cy+18} ${cx+16},${cy+27}" fill="#1e40af" stroke="#0f172a" stroke-width="1.4"/>`;
+    let sh = '';
+    for (let r = 0; r < baseRows; r++) {
+      for (let c = 0; c < baseCols; c++) sh += drawCube(62 + c * 32 - r * 14, 96 + r * 18, '#60a5fa', '#2563eb');
+    }
+    for (let i = 0; i < layer2; i++) sh += drawCube(62 + (i % baseCols) * 32 - Math.floor(i / baseCols) * 14, 78 + Math.floor(i / baseCols) * 18, '#fde047', '#f59e0b');
+    for (let i = 0; i < layer3; i++) sh += drawCube(62 + i * 32, 60, '#f472b6', '#db2777');
+    const set = new Set([ans]);
+    while (set.size < 4) set.add(Math.max(3, ans + (Math.floor(Math.random() * 7) - 3)));
+    const opts = [...set].sort(() => Math.random() - 0.5).map(v => `${v} cubes`);
+    return {
+      topic: `🔄 Spatial 3D Logic · ${diff.toUpperCase()}`,
+      q: `Count ALL 3D unit cubes in this ${layer3 ? '3-layer' : '2-layer'} structure (including hidden supporting cubes underneath)!`,
+      qZh: `请数出这座${layer3 ? '三层' : '两层'}立体结构中总共有多少个小正方体（包括被遮挡的底层支撑方块）！`,
+      svg: `<svg viewBox="0 0 280 175" width="280" height="175">${sh}<text x="140" y="166" fill="#cbd5e1" font-size="11.5" font-weight="800" text-anchor="middle">Base ${baseCols}×${baseRows} + ${layer2} Gold${layer3 ? ' + ' + layer3 + ' Pink' : ''}</text></svg>`,
+      opts, a: opts.indexOf(`${ans} cubes`),
+      explain: `Base (${baseCols}×${baseRows} = ${baseCols*baseRows}) + Layer 2 (${layer2})${layer3 ? ' + Layer 3 (' + layer3 + ')' : ''} = ${ans} cubes!`,
+      kw: ['Spatial: 空间的','Structure: 结构','Hidden: 隐藏的']
+    };
+  }
+
+  // ---- CATEGORY 3: MENSA NUMERICAL LOGIC SEQUENCES ----
+  function makeSequenceIQ() {
+    let seq = [], ans = 0, explain = '';
+    if (diff === 'easy') {
+      const a = 2 + Math.floor(Math.random() * 8), step = 3 + Math.floor(Math.random() * 7);
+      seq = [a, a + step, a + 2*step, a + 3*step, a + 4*step];
+      ans = a + 5*step;
+      explain = `Each number increases by +${step}. ${seq[4]} + ${step} = ${ans}.`;
+    } else if (diff === 'normal') {
+      // Growing difference: +2, +4, +6, +8, +10!
+      const a = 2 + Math.floor(Math.random() * 7), inc = 2 + Math.floor(Math.random() * 3);
+      seq = [a];
+      for (let i = 1; i <= 4; i++) seq.push(seq[i-1] + i * inc);
+      ans = seq[4] + 5 * inc;
+      explain = `Differences grow by +${inc} each step (+${inc}, +${2*inc}, +${3*inc}, +${4*inc}, +${5*inc}): ${seq[4]} + ${5*inc} = ${ans}.`;
+    } else {
+      // Hard Mensa Sequence: x2 + k OR interleaved dual series!
+      if (Math.random() < 0.5) {
+        const a = 2 + Math.floor(Math.random() * 4), k = 1 + Math.floor(Math.random() * 3);
+        seq = [a];
+        for (let i = 1; i <= 4; i++) seq.push(seq[i-1] * 2 + k);
+        ans = seq[4] * 2 + k;
+        explain = `Mensa Rule: Double the previous term and add ${k} (×2 + ${k}): ${seq[4]} × 2 + ${k} = ${ans}.`;
+      } else {
+        const s1 = 3 + Math.floor(Math.random() * 5), s2 = 20 + Math.floor(Math.random() * 10);
+        seq = [s1, s2, s1 + 4, s2 - 3, s1 + 8, s2 - 6];
+        ans = s1 + 12;
+        explain = `Interleaved Mensa Series! Odd positions (+4: ${s1}, ${s1+4}, ${s1+8} → ${ans}), Even positions (-3).`;
+      }
+    }
+    const boxes = [...seq, '?'].map((v, i) => {
+      const w = 38, x = 14 + i * 42;
+      const isQ = v === '?';
+      return `<rect x="${x}" y="52" width="${w}" height="46" rx="8" fill="${isQ?'rgba(251,191,36,0.28)':'rgba(56,189,248,0.22)'}" stroke="${isQ?'#fde047':'#7dd3fc'}" stroke-width="2.5"/>
+              <text x="${x+w/2}" y="81" fill="${isQ?'#fde047':'#fff'}" font-size="16" font-weight="900" text-anchor="middle">${v}</text>`;
+    }).join('');
+    const set = new Set([ans]);
+    while (set.size < 4) set.add(Math.max(1, ans + (Math.floor(Math.random() * 13) - 6)));
+    const opts = [...set].sort(() => Math.random() - 0.5).map(String);
+    return {
+      topic: `🔢 Mensa Number Series · ${diff.toUpperCase()}`,
+      q: `Find the missing number "?" that completes this Mensa logic sequence:`,
+      qZh: `找出符合这段门萨数字逻辑数列规律的问号 "?" 处的数字：`,
+      svg: `<svg viewBox="0 0 ${Math.max(280, (seq.length+1)*44 + 20)} 145" width="310" height="145">${boxes}</svg>`,
+      opts, a: opts.indexOf(String(ans)), explain,
+      kw: ['Sequence: 数列','Interleaved: 交替的','Difference: 差值']
+    };
+  }
+
+  // ---- CATEGORY 4: VISUAL ODD-ONE-OUT (MENSA SHAPE CLASSIFICATION!) ----
+  function makeOddOneOutIQ() {
+    const shapes = ['triangle','square','diamond','circle'];
+    const baseShape = shapes[Math.floor(Math.random() * 3)];
+    const cols = ['#38bdf8','#34d399','#fbbf24','#f472b6'];
+    const baseCol = cols[Math.floor(Math.random() * cols.length)];
+    const oddIdx = Math.floor(Math.random() * 4);
+    const rule = diff === 'easy' ? 'different shape' : diff === 'normal' ? 'hollow outline vs solid fill' : 'opposite rotation + extra dot';
+
+    const specs = [0,1,2,3].map(i => {
+      const isOdd = (i === oddIdx);
+      if (diff === 'easy') return { shape: isOdd ? 'circle' : baseShape, color: baseCol, rot: 0, filled: true, dots: 0 };
+      if (diff === 'normal') return { shape: baseShape, color: cols[i], rot: i * 90, filled: !isOdd, dots: 1 };
+      return { shape: 'arrow', color: cols[i], rot: isOdd ? 180 : 0, filled: true, dots: isOdd ? 3 : 2 };
+    });
+
+    const previewSvg = `<svg viewBox="0 0 280 120" width="280" height="120">` +
+      specs.map((sp, i) => `<rect x="${12 + i*66}" y="22" width="58" height="72" rx="10" fill="rgba(255,255,255,0.08)" stroke="#94a3b8" stroke-width="2"/>` +
+        drawGlyph(sp.shape, sp.color, sp.rot, sp.filled, sp.dots, 41 + i*66, 52, 14) +
+        `<text x="${41 + i*66}" y="110" fill="#fde047" font-size="13" font-weight="900" text-anchor="middle">Figure ${i+1}</text>`).join('') + `</svg>`;
+
+    return {
+      topic: `🧩 Mensa Odd-One-Out · ${diff.toUpperCase()}`,
+      q: 'Three figures share a hidden logical rule, while ONE is the Odd-One-Out! Which figure does NOT belong?',
+      qZh: '四个图形中有三个遵循相同的隐藏逻辑规律，只有一个与众不同！请问哪一个图形不属于同一类？',
+      svg: previewSvg,
+      opts: ['Figure 1', 'Figure 2', 'Figure 3', 'Figure 4'],
+      a: oddIdx,
+      explain: `Figure ${oddIdx + 1} breaks the shared rule (${rule})!`,
+      kw: ['Odd-One-Out: 找不同/异类项','Logical rule: 逻辑规律']
+    };
+  }
+
+  function loadIQ() {
+    answered = false;
+    cur = tab === 'matrix' ? makeMensaMatrix()
+      : tab === 'spatial' ? makeSpatialIQ()
+      : tab === 'sequence' ? makeSequenceIQ()
+      : makeOddOneOutIQ();
+    stage.querySelector('#iqTopic').textContent = cur.topic;
+    iqPrompt.textContent = cur.q;
+    iqSvgStage.innerHTML = cur.svg;
+    iqExplain.classList.add('hidden');
+    iqOpts.innerHTML = '';
+    VoiceSpeech.speak(cur.q, 'en-US');
+
+    cur.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = cur.optSvgs ? 'opt-btn iq-svg-opt' : 'opt-btn';
+      b.innerHTML = cur.optSvgs
+        ? `<span class="opt-key">${i+1}</span>${cur.optSvgs[i]}`
+        : `<span class="opt-key">${i+1}</span><span>${o}</span>`;
+      b.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const ok = i === cur.a;
+        iqOpts.querySelectorAll('.opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === cur.a) btn.classList.add('correct');
+          else if (idx === i && !ok) btn.classList.add('wrong');
+        });
+        STATE.subjects.logic.total++;
+        const diffBonus = diff === 'hard' ? 25 : diff === 'normal' ? 15 : 10;
+        if (ok) {
+          SFX.correct(); score += diffBonus; solvedCnt++;
+          STATE.solved++; STATE.dayStats.solved = (STATE.dayStats.solved || 0) + 1;
+          STATE.subjects.logic.correct++; addRewards(diffBonus, Math.ceil(diffBonus / 2)); checkDailyGoal();
+          iqEstBadge.textContent = `IQ Practice Rating: ${Math.min(148, 105 + solvedCnt * (diff==='hard'?6:diff==='normal'?4:2))}`;
+        } else { SFX.wrong(); saveState(); renderHUD(); }
+        iqScore.textContent = `Score: ${score}`;
+        iqExplainText.innerHTML = `${ok ? '✅ <strong>Mensa Brilliant!</strong>' : '❌ <strong>Good try!</strong>'} ${cur.explain}${!ok ? buildChineseWrongBox(cur) : ''}`;
+        iqExplain.classList.remove('hidden');
+      });
+      iqOpts.appendChild(b);
+    });
+  }
+
+  stage.querySelector('#btnIqNext').addEventListener('click', loadIQ);
+  cleanupActive = () => { VoiceSpeech.stop(); };
+  loadIQ();
 }
 
 /* ==========================================================================
@@ -6262,31 +6985,43 @@ function renderReportCard(stage) {
 /* ==========================================================================
    10. LOCKER & STICKER SHOP VIEW
    ========================================================================== */
-function renderShop(stage) {
+function renderShop(stage, filterCat = 'all') {
+  const cats = [
+    ['all', '✨ All Items'], ['outfit', '👗 Outfits & Dresses'],
+    ['vehicle', '🚁 Vehicles & Rides'], ['pet', '🐾 Desk Pets'], ['theme', '🎨 Themes']
+  ];
+  const shown = filterCat === 'all' ? SHOP_ITEMS : SHOP_ITEMS.filter(x => x.type === filterCat);
+
   stage.innerHTML = `
     <div class="card">
       <div class="class-header">
         <div>
-          <h2 style="margin:0;">🛍️ Grade 6 Locker & Star Shop</h2>
-          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Spend ⭐ Star Coins earned in class to unlock Desk Pets & Campus Themes!</p>
+          <h2 style="margin:0;">🛍️ Affluent Grade 6 Locker & Rewards Shop</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Study hard to earn ⭐ Stars and unlock Dresses, Outfits, Bicycles, Sports Cars & even a Flying Helicopter!</p>
         </div>
         <div class="stat-chip" style="font-size:16px;">⭐ ${STATE.stars} Stars</div>
       </div>
+      <div class="mode-tabs" style="margin-bottom:14px;">
+        ${cats.map(([k, lbl]) => `<button class="btn btn-sm ${filterCat===k?'btn-primary':'btn-soft'}" data-scat="${k}">${lbl}</button>`).join('')}
+      </div>
       <div class="campus-grid">
-        ${SHOP_ITEMS.map(item => {
-          const owned = STATE.owned.includes(item.id);
+        ${shown.map(item => {
+          const owned = STATE.owned.includes(item.id) || item.cost === 0;
           const equipped = (item.type === 'pet' && STATE.equippedPet === item.id) ||
-                           (item.type === 'theme' && STATE.equippedTheme === item.val);
+                           (item.type === 'theme' && STATE.equippedTheme === item.val) ||
+                           (item.type === 'outfit' && (STATE.equippedOutfit || 'out_def') === item.id) ||
+                           (item.type === 'vehicle' && (STATE.equippedVehicle || 'veh_none') === item.id);
+          const typeLbl = item.type === 'outfit' ? '👗 Outfit' : item.type === 'vehicle' ? '🚁 Vehicle' : item.type === 'pet' ? '🐾 Desk Pet' : '🎨 Theme';
           return `<div class="room-card" style="cursor:default;">
             <div class="room-top">
-              <div class="room-icon" style="background:var(--bg); font-size:30px;">${item.icon}</div>
+              <div class="room-icon" style="background:var(--bg); font-size:32px;">${item.icon}</div>
               <div class="room-info">
                 <h3>${item.name}</h3>
                 <p>${item.desc}</p>
               </div>
             </div>
             <div class="room-foot">
-              <span>${item.type === 'pet' ? 'Desk Pet' : 'Campus Theme'}</span>
+              <span>${typeLbl}</span>
               <button class="btn btn-sm ${equipped ? 'btn-success' : owned ? 'btn-primary' : 'btn-accent'}" data-buy="${item.id}" ${equipped ? 'disabled' : ''}>
                 ${equipped ? '✓ Equipped' : owned ? 'Equip' : `Unlock ⭐ ${item.cost}`}
               </button>
@@ -6297,28 +7032,33 @@ function renderShop(stage) {
     </div>
   `;
 
+  stage.querySelectorAll('[data-scat]').forEach(b => {
+    b.addEventListener('click', () => { SFX.click(); renderShop(stage, b.dataset.scat); });
+  });
+
   stage.querySelectorAll('[data-buy]').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = SHOP_ITEMS.find(x => x.id === btn.dataset.buy);
       if (!item) return;
-      if (!STATE.owned.includes(item.id)) {
+      if (!STATE.owned.includes(item.id) && item.cost > 0) {
         if (STATE.stars < item.cost) {
           SFX.wrong();
-          toast(`Need ⭐ ${item.cost - STATE.stars} more Stars! Play a class or sport to earn them.`);
+          toast(`Need ⭐ ${item.cost - STATE.stars} more Stars! Study in class to earn Stars!`);
           return;
         }
         STATE.stars -= item.cost;
         STATE.owned.push(item.id);
         SFX.fanfare();
-        toast(`🎉 Unlocked ${item.name}!`);
-      } else {
-        SFX.click();
-      }
+        toast(`🎉 Unlocked ${item.icon} ${item.name}!`);
+      } else { SFX.click(); }
       if (item.type === 'pet') STATE.equippedPet = item.id;
       if (item.type === 'theme') { STATE.equippedTheme = item.val; applyTheme(); }
-      saveState();
-      renderHUD();
-      renderShop(stage);
+      if (item.type === 'outfit') STATE.equippedOutfit = item.id;
+      if (item.type === 'vehicle') {
+        STATE.equippedVehicle = item.id;
+        if (item.fly) toast('🚁 Helicopter ready! You can fly right over buildings & Mirror Lake!');
+      }
+      saveState(); renderHUD(); renderShop(stage, filterCat);
     });
   });
 }
@@ -6596,6 +7336,103 @@ document.getElementById('btnAccounts').addEventListener('click', () => {
 document.getElementById('btnCloseAccounts').addEventListener('click', () => {
   document.getElementById('accountsModal').classList.add('hidden');
 });
+
+document.getElementById('btnSignInAcct').addEventListener('click', () => {
+  const u = (document.getElementById('loginUser').value || '').trim();
+  const p = (document.getElementById('loginPass').value || '').trim();
+  if (u.toLowerCase() === 'admin' && p === 'admin') {
+    SFX.fanfare();
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('accountsModal').classList.add('hidden');
+    toast('🛡️ Welcome, Principal Admin! Viewing all students in Maple Creek.');
+    navigate('admin');
+    return;
+  }
+  const match = Object.values(ACCOUNTS_DB.accounts || {}).find(a => a.name.toLowerCase() === u.toLowerCase());
+  if (match) {
+    saveState();
+    STATE = hydrateState(match);
+    ACCOUNTS_DB.activeId = STATE.id;
+    saveState(); applyTheme(); renderHUD();
+    document.getElementById('accountsModal').classList.add('hidden');
+    toast(`👋 Signed in as ${STATE.name}!`);
+    navigate('hub');
+  } else {
+    SFX.wrong();
+    toast('❌ Account not found. Use "admin" / "admin" for Admin, or create a student above.');
+  }
+});
+
+function renderAdminDashboard(stage) {
+  const localAccounts = Object.values(ACCOUNTS_DB.accounts || {});
+  const onlinePeers = CampusSync.getPeers();
+  stage.innerHTML = `
+    <div class="card">
+      <div class="class-header">
+        <div>
+          <h2 style="margin:0;">🛡️ Principal Admin — Whole-School Student Roster</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">View all saved student accounts, live connected classmates, XP, ranks, outfits, vehicles & remembered devices.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnAdminRefresh">🔄 Refresh Roster</button>
+          <button class="btn btn-soft btn-sm" id="btnAdminExit">← Back to Campus</button>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px;">📋 Registered Student Accounts (${localAccounts.length})</h3>
+      <div class="rank-list" id="adminLocalList">
+        ${localAccounts.map(acc => {
+          const lv = Math.floor((acc.xp || 0) / 100) + 1;
+          const out = SHOP_ITEMS.find(x => x.id === (acc.equippedOutfit || 'out_def'));
+          const veh = SHOP_ITEMS.find(x => x.id === (acc.equippedVehicle || 'veh_none'));
+          const devs = (acc.knownDevices || [CURRENT_DEVICE.label]).join(', ');
+          return `<div class="rank-row" style="flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:24px;">${acc.avatar || '🎒'}</span>
+              <div>
+                <div style="font-weight:900;">${acc.name} <span class="day-pill">Lv.${lv}</span></div>
+                <div style="font-size:12px; color:var(--muted);">🧠 ${acc.solved || 0} solved · ⭐ ${acc.stars || 0} · ${out ? out.icon : '👕'} ${veh ? veh.icon : '👟'} · Devices: ${devs}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:var(--primary); font-weight:900;">${acc.xp || 0} XP</span>
+              <button class="btn btn-accent btn-sm" data-award="${acc.id}" style="min-height:34px; padding:4px 10px; font-size:12px;">🎁 +50 ⭐</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <h3 style="margin:20px 0 8px;">🟢 Live & Online Students on Campus (${onlinePeers.length})</h3>
+      <div class="rank-list">
+        ${onlinePeers.map(p => `<div class="rank-row">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:22px;">${p.avatar || '🎒'}</span>
+            <div>
+              <div style="font-weight:800;">${p.name} <span style="font-size:11px; color:#059669;">${p.country || 'Online'}</span></div>
+              <div style="font-size:12px; color:var(--muted);">Campus Position: (${Math.round(p.x)}, ${Math.round(p.y)})</div>
+            </div>
+          </div>
+          <span style="color:var(--primary); font-weight:900;">${p.xp || 0} XP</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  stage.querySelector('#btnAdminExit').addEventListener('click', () => navigate('hub'));
+  stage.querySelector('#btnAdminRefresh').addEventListener('click', () => { SFX.click(); renderAdminDashboard(stage); });
+  stage.querySelectorAll('[data-award]').forEach(b => {
+    b.addEventListener('click', () => {
+      const acc = ACCOUNTS_DB.accounts[b.dataset.award];
+      if (!acc) return;
+      acc.stars = (acc.stars || 0) + 50;
+      if (acc.id === STATE.id) STATE.stars = acc.stars;
+      saveState(); renderHUD();
+      SFX.fanfare(); toast(`🎁 Awarded +50 ⭐ to ${acc.name}!`);
+      renderAdminDashboard(stage);
+    });
+  });
+}
 document.getElementById('btnAddAcct').addEventListener('click', () => {
   const inp = document.getElementById('newAcctName');
   const nm = inp.value.trim();
